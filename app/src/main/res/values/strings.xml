@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Market Hours</string>
+    <string name="widget_description">Open forex sessions, index cash and futures markets, and the next news</string>
+    <string name="widget_title">Markets</string>
+    <string name="widget_legend">dots: cash · futures</string>
+</resources>
