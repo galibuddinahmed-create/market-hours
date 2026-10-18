@@ -249,13 +249,12 @@ class MainActivity : Activity() {
         val todaySpans = s.sessions.associate { row ->
             row.session to row.venue.spansAround(now).filter { it.end.isAfter(dayStart) && it.start.isBefore(dayEnd) }
         }
-        val timeline = TimelineView(this).apply {
-            bars = s.sessions.map { row ->
-                TimelineView.Bar(row.session.label.substringBefore(" ("), row.session.colorHex.toInt(),
-                    todaySpans[row.session].orEmpty().map { fraction(it.start)..fraction(it.end) })
-            }
-            this.now = fraction(now)
+        val timeline = TimelineView(this)
+        timeline.bars = s.sessions.map { row ->
+            TimelineView.Bar(row.session.label.substringBefore(" ("), row.session.colorHex.toInt(),
+                todaySpans[row.session].orEmpty().map { fraction(it.start)..fraction(it.end) })
         }
+        timeline.now = fraction(now)
         content.addView(label("Today, ${times.clockName}", 13f, alpha = 0.7f, top = 10))
         content.addView(timeline, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(4)
