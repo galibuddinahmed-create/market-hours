@@ -52,6 +52,22 @@ class AlertPlanTest {
     }
 
     @Test
+    fun dueAlertsHeldBackWakeTheAlarmAtOnce() {
+        val config = FakeConfig(newsLead = 5)
+        val now = at("2026-09-16T12:26")
+        val items = AlertPlan.items(config, listOf(cpi), now, ZoneOffset.UTC)
+        // The widget or the calendar download found the CPI alert due: the alert alarm goes off in a second.
+        assertEquals(now.plusSeconds(1), AlertPlan.wakeAt(items, emptySet(), now, holdingDue = true))
+        // Sent already (by the alert alarm): nothing until the next alert, if any.
+        val sent = setOf(items.single { it.kind == AlertKind.NEWS }.key)
+        assertNull(AlertPlan.wakeAt(items, sent, now, holdingDue = true))
+        // Before it's due, the alarm is booked for the alert's own time either way.
+        val early = at("2026-09-16T11:00")
+        val earlyItems = AlertPlan.items(config, listOf(cpi), early, ZoneOffset.UTC)
+        assertEquals(at("2026-09-16T12:25"), AlertPlan.wakeAt(earlyItems, emptySet(), early, holdingDue = true))
+    }
+
+    @Test
     fun newsAlertsUseTheNewsLead() {
         val config = FakeConfig(newsLead = 10)
         val items = AlertPlan.items(config, listOf(cpi), at("2026-09-16T10:00"), ZoneOffset.UTC)

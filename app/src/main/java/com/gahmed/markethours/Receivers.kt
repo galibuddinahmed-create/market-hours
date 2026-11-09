@@ -16,7 +16,7 @@ class App : Application() {
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Scheduler.ACTION_FETCH) {
-            Scheduler.update(context)
+            Scheduler.update(context, fromAlertAlarm = intent.action == Scheduler.ACTION_ALERT)
             return
         }
         // Downloading takes a few seconds: keep the receiver alive on a background thread.

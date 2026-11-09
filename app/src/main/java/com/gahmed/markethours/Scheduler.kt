@@ -1,5 +1,6 @@
 package com.gahmed.markethours
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -11,7 +12,8 @@ import java.time.ZoneId
 /**
  * The one place that keeps everything outside the app screen up to date: sends alerts that are
  * due, redraws the widget and the status notification, and books three alarms:
- * - the alert alarm, which wakes the phone even when asleep;
+ * - the alert alarm, an alarm-clock alarm: Android delivers it on time even in deep sleep, and
+ *   only from it (or with the app on screen) may the app start ringing;
  * - the refresh alarm at the next open/close or release, which doesn't wake the phone;
  * - the calendar alarm, which downloads ForexFactory's week every few hours.
  */
@@ -24,19 +26,26 @@ object Scheduler {
     private const val REQUEST_REFRESH = 2
     private const val REQUEST_FETCH = 3
 
+    /**
+     * [fromAlertAlarm]: called by the alert alarm itself. Alerts are only sent from there or
+     * while the app is on screen ([context] is an Activity): Android 12+ won't let an app start
+     * its alarm sound from the widget, the refresh or the calendar download. Those calls leave
+     * due alerts to the alert alarm, booked a second later.
+     */
     @Synchronized
-    fun update(context: Context) {
+    fun update(context: Context, fromAlertAlarm: Boolean = false) {
         val now = Instant.now()
         val prefs = Prefs(context)
         val zone = ZoneId.systemDefault()
         val today = now.atZone(zone).toLocalDate()
         val events = CalendarStore.events(context, today.minusDays(1), today.plusDays(3))
         val items = AlertPlan.items(prefs, events, now, zone)
-        sendDue(context, prefs, items, now)
+        val canSend = fromAlertAlarm || context is Activity
+        if (canSend) sendDue(context, prefs, items, now)
         val snapshot = Snapshot(context, now)
         StatusNotifier.update(context, snapshot)
         MarketWidget.refreshAll(context, snapshot)
-        schedule(context, prefs, items, snapshot)
+        schedule(context, prefs, items, snapshot, holdingDue = !canSend)
     }
 
     fun exactAlarmsAllowed(context: Context): Boolean =
@@ -57,18 +66,27 @@ object Scheduler {
             val rang = ring && AlarmService.ring(
                 context, group.key.hashCode(), group.title(now), Notifier.groupText(context, group, now), group.eventAt,
             )
-            if (!rang) Notifier.postGroup(context, group, now, quiet)
+            when {
+                rang -> Unit
+                // Android refused the alarm service: a notification that repeats the alarm sound instead.
+                ring -> Notifier.postGroup(context, group, now, quiet = false, alarmSound = true)
+                else -> Notifier.postGroup(context, group, now, quiet)
+            }
         }
     }
 
-    private fun schedule(context: Context, prefs: Prefs, items: List<AlertItem>, snapshot: Snapshot) {
+    private fun schedule(context: Context, prefs: Prefs, items: List<AlertItem>, snapshot: Snapshot, holdingDue: Boolean) {
         val am = context.systemService<AlarmManager>()
         val now = snapshot.now
 
         val alertIntent = pendingIntent(context, REQUEST_ALERT, ACTION_ALERT)
-        val alertAt = AlertPlan.next(items, prefs.firedKeys(), now)
-        // Nothing in the next two days: look again in a day, in case the calendar has new releases.
-        setAlarm(context, am, (alertAt ?: now.plusSeconds(24 * 3600L)).toEpochMilli(), alertIntent, wakeUp = alertAt != null)
+        val alertAt = AlertPlan.wakeAt(items, prefs.firedKeys(), now, holdingDue)
+        if (alertAt != null) {
+            setAlarmClock(context, am, alertAt.toEpochMilli(), alertIntent)
+        } else {
+            // Nothing in the next two days: look again in a day, in case the calendar has new releases.
+            setAlarm(context, am, now.plusSeconds(24 * 3600L).toEpochMilli(), alertIntent, wakeUp = false)
+        }
 
         val refreshIntent = pendingIntent(context, REQUEST_REFRESH, ACTION_REFRESH)
         if (MarketWidget.isOnHomeScreen(context) || StatusNotifier.isShowing(context)) {
@@ -83,6 +101,18 @@ object Scheduler {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fetchAt, fetchIntent)
         } catch (e: Exception) {
             am.set(AlarmManager.RTC_WAKEUP, fetchAt, fetchIntent)
+        }
+    }
+
+    /**
+     * An alarm-clock alarm: exact, delivered even in Doze and on Xiaomi's battery saver, and not
+     * limited to one every 9 minutes like other wake-up alarms. Android shows an alarm icon for it.
+     */
+    private fun setAlarmClock(context: Context, am: AlarmManager, at: Long, intent: PendingIntent) {
+        try {
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, Notifier.openAppIntent(context)), intent)
+        } catch (e: SecurityException) {
+            setAlarm(context, am, at, intent, wakeUp = true)
         }
     }
 

@@ -184,6 +184,13 @@ object AlertPlan {
         return items.filter { it.key !in fired && it.fireAt.isAfter(soon) }.minOfOrNull { it.fireAt }
     }
 
+    /**
+     * When the alert alarm should go off. With [holdingDue] (alerts that are due weren't sent
+     * because this wasn't the alert alarm or the app on screen), straight away: a second from now.
+     */
+    fun wakeAt(items: List<AlertItem>, fired: Set<String>, now: Instant, holdingDue: Boolean): Instant? =
+        if (holdingDue && due(items, fired, now).isNotEmpty()) now.plusSeconds(1) else next(items, fired, now)
+
     fun group(items: List<AlertItem>): List<AlertGroup> =
         items.filter { it.kind != AlertKind.BRIEF }
             .groupBy { it.kind to it.eventAt }
