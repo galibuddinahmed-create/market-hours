@@ -12,6 +12,8 @@ interface AlertConfig {
     val newsLead: Int
     val briefEnabled: Boolean
     val briefMinute: Int
+    /** Off: the Indices section is switched off and index alerts are paused. */
+    val indicesEnabled: Boolean
     fun shownSessions(): List<FxSession>
     fun sessionVenue(session: FxSession): Venue
     fun sessionAlert(session: FxSession, opening: Boolean): AlertMode
@@ -104,7 +106,7 @@ object AlertPlan {
             }
         }
 
-        for (index in Markets.indices) {
+        for (index in if (config.indicesEnabled) Markets.indices else emptyList()) {
             for (alert in IndexAlert.entries) {
                 val mode = config.indexAlert(index.key, alert)
                 if (mode == AlertMode.OFF) continue

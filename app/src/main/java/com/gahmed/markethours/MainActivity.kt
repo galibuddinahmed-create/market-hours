@@ -9,7 +9,9 @@ import android.os.Looper
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.view.GestureDetector
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -19,6 +21,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlin.math.abs
 
 class MainActivity : Activity() {
 
@@ -42,6 +45,9 @@ class MainActivity : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
     private val tabViews = mutableListOf<TextView>()
+    private lateinit var swipe: GestureDetector
+    /** Set by a horizontal fling: -1 = previous tab, +1 = next tab. */
+    private var pendingSwipe = 0
     private var tab = TAB_SESSIONS
     private val expanded = mutableSetOf<String>()
     private var renderedMinute = -1L
@@ -59,6 +65,16 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         tab = intent.getIntExtra(EXTRA_TAB, -1).takeIf { it in 0..2 } ?: prefs.lastTab
         buildScreen()
+        swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+                if (e1 == null) return false
+                val dx = e2.x - e1.x
+                val dy = e2.y - e1.y
+                if (abs(dx) < dp(70) || abs(dx) < abs(dy) * 1.5f || abs(velocityX) < 500f) return false
+                pendingSwipe = if (dx < 0) 1 else -1
+                return true
+            }
+        })
         if (!prefs.setupDone && savedInstanceState == null) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
@@ -83,6 +99,35 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(ticker)
+    }
+
+    /**
+     * Swipe left or right anywhere to move to the next or previous tab. The swipe's touch is
+     * cancelled for the views underneath, so it doesn't also tap a bell or open an index.
+     */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val flung = swipe.onTouchEvent(ev)
+        if (flung && pendingSwipe != 0 && ev.actionMasked == MotionEvent.ACTION_UP) {
+            val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+            val direction = pendingSwipe
+            pendingSwipe = 0
+            moveTab(direction)
+            return true
+        }
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) pendingSwipe = 0
+        return super.dispatchTouchEvent(ev)
+    }
+
+    /** The tabs shown: Indices only while that section is switched on. */
+    private fun visibleTabs(): List<Int> =
+        if (prefs.indicesEnabled) listOf(TAB_SESSIONS, TAB_INDICES, TAB_CALENDAR) else listOf(TAB_SESSIONS, TAB_CALENDAR)
+
+    private fun moveTab(direction: Int) {
+        val tabs = visibleTabs()
+        val target = tabs.getOrNull(tabs.indexOf(tab) + direction) ?: return
+        selectTab(target, direction)
     }
 
     // --- Layout ---------------------------------------------------------------------------
@@ -138,17 +183,25 @@ class MainActivity : Activity() {
         root.padForSystemBars()
     }
 
-    private fun selectTab(index: Int) {
+    /** [direction] (from a swipe) slides the new tab in from that side. */
+    private fun selectTab(index: Int, direction: Int = 0) {
         if (index != tab) {
             tab = index
             prefs.lastTab = index
             render()
             scroll.scrollTo(0, 0)
+            if (direction != 0) {
+                content.translationX = direction * scroll.width * 0.25f
+                content.alpha = 0.4f
+                content.animate().translationX(0f).alpha(1f).setDuration(180L).start()
+            }
         }
     }
 
     /** Rebuilds the current tab, keeping the scroll position. */
     private fun render() {
+        if (tab !in visibleTabs()) tab = TAB_SESSIONS
+        tabViews[TAB_INDICES].visibility = if (prefs.indicesEnabled) View.VISIBLE else View.GONE
         tabViews.forEachIndexed { i, view ->
             val selected = i == tab
             view.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
@@ -191,7 +244,7 @@ class MainActivity : Activity() {
 
     private fun renderWarnings() {
         val anyAlerts = FxSession.entries.any { prefs.sessionAlert(it, true) != AlertMode.OFF || prefs.sessionAlert(it, false) != AlertMode.OFF } ||
-            Markets.indices.any { i -> IndexAlert.entries.any { prefs.indexAlert(i.key, it) != AlertMode.OFF } } ||
+            (prefs.indicesEnabled && Markets.indices.any { i -> IndexAlert.entries.any { prefs.indexAlert(i.key, it) != AlertMode.OFF } }) ||
             Impact.entries.any { prefs.impactAlert(it) != AlertMode.OFF } || prefs.briefEnabled
         val warning = when {
             anyAlerts && !Notifier.notificationsAllowed(this) ->

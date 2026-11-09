@@ -106,6 +106,12 @@ class SettingsActivity : Activity() {
         })
         note("Lists today's bank holidays (G10), index market closures and early closes, and – if ticked – the day's high-impact releases, plus tomorrow's holidays. Nothing is sent on a day with none of these.")
 
+        // Indices.
+        section("Indices")
+        switch("Show the Indices section", prefs.indicesEnabled) { prefs.indicesEnabled = it }
+        note("Off hides the Indices tab and the index lines in the widget, the always-on notification, the calendar " +
+            "and the morning summary, and pauses index alerts. Your index bells are kept for when you switch it back on.")
+
         // Sessions.
         section("Forex sessions")
         for (session in FxSession.entries) {

@@ -41,6 +41,11 @@ class Prefs(context: Context) : AlertConfig {
         get() = sp.getBoolean("broker_clock", false)
         set(value) = sp.edit().putBoolean("broker_clock", value).apply()
 
+    /** The Indices tab, and index lines in the widget, notification, calendar and summary. Off pauses index alerts. */
+    override var indicesEnabled: Boolean
+        get() = sp.getBoolean("indices_enabled", true)
+        set(value) = sp.edit().putBoolean("indices_enabled", value).apply()
+
     var lastTab: Int
         get() = sp.getInt("last_tab", 0)
         set(value) = sp.edit().putInt("last_tab", value).apply()

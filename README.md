@@ -4,6 +4,8 @@ Android app for a G10 forex and index CFD trader: which sessions and markets are
 
 - **Sessions tab:** Sydney, Tokyo (Asian), Frankfurt, London and New York, with a 24-hour timeline, overlaps, and each session's status. Hours are in each centre's local time (so they follow its daylight saving) and can be changed in Settings.
 - **Indices tab:** the 12 indices of IndexMomentumMatrix (US500, NAS100, US30, US2000, GER40, UK100, EU50, FRA40, E35, JP225, HK50, AUS200). For each: whether the **cash market** is open, and whether the **futures market** its CFD price follows outside cash hours is open (CME, Eurex, ICE, Euronext, MEFF, HKFE, ASX 24), with lunch breaks, holidays and early closes.
+- **Indices on or off:** Settings → Indices switches the whole section off (tab, widget and notification lines, calendar closures, index alerts) for forex-only use.
+- **Swipe** left or right anywhere to move between tabs.
 - **Calendar tab:** ForexFactory's week of releases (forecast and previous), every G10 bank holiday, index market closures, and the Norges Bank / Riksbank rate decisions. Filter by currency and impact.
 - **Alerts:** every session open/close, every index cash/futures open/close and every release (by impact, or one by one) cycles 🔕 nothing → 🔔 notification → ⏰ alarm, a chosen number of minutes before. Alarms ring at alarm volume, even on silent, until stopped.
 - **Morning summary** (7:00 by default): today's bank holidays, market closures and high-impact news.

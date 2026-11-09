@@ -13,6 +13,7 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.graphics.Typeface
+import android.view.View
 import android.widget.RemoteViews
 import java.time.ZoneId
 
@@ -89,14 +90,18 @@ object StatusNotifier {
         val next = s.upcomingNews.firstOrNull()
         val nextText = next?.let { "${times.time(it.time!!, s.now)} ${it.currency} ${it.title}" }
 
+        val indicesOn = s.indices.isNotEmpty()
         val collapsed = buildString {
-            append("Cash open: ").append(cashOpen.joinToString(" ").ifEmpty { "none" })
-            if (nextText != null) append(" · Next: ").append(nextText)
+            if (indicesOn) append("Cash open: ").append(cashOpen.joinToString(" ").ifEmpty { "none" })
+            if (nextText != null) append(if (indicesOn) " · Next: " else "Next: ").append(nextText)
+            if (isEmpty()) append("No news ahead in the calendar")
         }
         val lines = mutableListOf<String>()
         s.sessions.forEach { lines += "${StateText.dot(it.state)} ${it.session.label} – ${StateText.describe(it.state, times, s.now)}" }
-        lines += "Cash open: " + cashOpen.joinToString(", ").ifEmpty { "none" }
-        lines += if (futuresShut.isEmpty()) "Futures: all 12 trading" else "Futures shut: " + futuresShut.joinToString(", ")
+        if (indicesOn) {
+            lines += "Cash open: " + cashOpen.joinToString(", ").ifEmpty { "none" }
+            lines += if (futuresShut.isEmpty()) "Futures: all ${s.indices.size} trading" else "Futures shut: " + futuresShut.joinToString(", ")
+        }
         val holidays = s.bankHolidays(s.today)
         if (holidays.isNotEmpty()) lines += "🏖 Bank holiday: " + holidays.joinToString(", ") { "${it.first.name} (${it.second})" }
         s.upcomingNews.take(3).forEach { e -> lines += "${e.impact.dot} ${times.time(e.time!!, s.now)} ${e.currency} ${e.title}" }
@@ -166,6 +171,9 @@ class MarketWidget : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.sessions, sessions)
 
+            val indicesOn = s.indices.isNotEmpty()
+            views.setViewVisibility(R.id.indexColumns, if (indicesOn) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.indexLegend, if (indicesOn) View.VISIBLE else View.GONE)
             val half = (s.indices.size + 1) / 2
             listOf(R.id.colLeft to s.indices.take(half), R.id.colRight to s.indices.drop(half)).forEach { (id, rows) ->
                 val text = SpannableStringBuilder()

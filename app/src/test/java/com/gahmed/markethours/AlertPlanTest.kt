@@ -17,6 +17,7 @@ class AlertPlanTest {
         override val newsLead: Int = 5,
         override val briefEnabled: Boolean = false,
         override val briefMinute: Int = 7 * 60,
+        override val indicesEnabled: Boolean = true,
         val sessionModes: Map<Pair<FxSession, Boolean>, AlertMode> = emptyMap(),
         val indexModes: Map<Pair<String, IndexAlert>, AlertMode> = emptyMap(),
         val highImpact: AlertMode = AlertMode.NOTIFY,
@@ -89,6 +90,14 @@ class AlertPlanTest {
         val group = groups.single()
         assertEquals(AlertMode.ALARM, group.mode)
         assertEquals("US500, NAS100 cash open in 4 min", group.title(now))
+    }
+
+    @Test
+    fun indexAlertsPauseWhileIndicesAreOff() {
+        val modes = mapOf(("US500" to IndexAlert.CASH_OPEN) to AlertMode.ALARM)
+        val now = at("2026-09-16T13:26")
+        assertTrue(AlertPlan.items(FakeConfig(indexModes = modes), emptyList(), now, ZoneOffset.UTC).any { it.kind == AlertKind.INDEX })
+        assertTrue(AlertPlan.items(FakeConfig(indexModes = modes, indicesEnabled = false), emptyList(), now, ZoneOffset.UTC).none { it.kind == AlertKind.INDEX })
     }
 
     @Test

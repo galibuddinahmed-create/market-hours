@@ -20,7 +20,9 @@ class Snapshot(context: Context, val now: Instant = Instant.now()) {
         SessionRow(it, venue, venue.state(now))
     }
 
-    val indices: List<IndexRow> = Markets.indices.map { IndexRow(it, it.cash.state(now), it.futures.state(now)) }
+    /** Empty while the Indices section is switched off. */
+    val indices: List<IndexRow> =
+        if (prefs.indicesEnabled) Markets.indices.map { IndexRow(it, it.cash.state(now), it.futures.state(now)) } else emptyList()
 
     /** The calendar from yesterday to two weeks ahead (merged, unfiltered). */
     val calendar: List<EconEvent> by lazy {
@@ -52,5 +54,7 @@ class Snapshot(context: Context, val now: Instant = Instant.now()) {
             BankHolidays.of(c, day.year)[day]?.let { c to it }
         }
 
-    fun marketNotes(day: LocalDate): List<MarketNotes.Note> = MarketNotes.forDay(day) { times.time(it, now) }
+    /** Index market closures and early closes on [day]; none while the Indices section is off. */
+    fun marketNotes(day: LocalDate): List<MarketNotes.Note> =
+        if (prefs.indicesEnabled) MarketNotes.forDay(day) { times.time(it, now) } else emptyList()
 }
