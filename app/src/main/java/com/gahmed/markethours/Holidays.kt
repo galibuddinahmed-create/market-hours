@@ -412,7 +412,7 @@ object ExchangeHolidays {
     val none: (Int) -> Map<LocalDate, Special> = { emptyMap() }
 }
 
-/** Bank holidays of the G10 currencies' home countries, for the economic calendar. Weekdays only. */
+/** Bank holidays of each currency's home country, for the economic calendar. Weekdays only. */
 object BankHolidays {
 
     private val cache = ConcurrentHashMap<Pair<Currency, Int>, Map<LocalDate, String>>()
@@ -560,9 +560,78 @@ object BankHolidays {
                 closed(date(y, 12, 26), "Boxing Day")
                 closed(date(y, 12, 31), "New Year's Eve")
             }
+            Currency.SGD -> holidays {
+                // Chinese New Year, Hari Raya, Vesak and Deepavali follow the lunar and Islamic
+                // calendars: Singapore's gazetted list (mom.gov.sg) for the years known, else the fixed-date ones.
+                val table = SINGAPORE[y]
+                if (table != null) {
+                    table.forEach { (md, name) -> closed(LocalDate.parse("$y-$md"), name) }
+                } else {
+                    closed(Dates.sundayToMonday(date(y, 1, 1)), "New Year's Day")
+                    closed(goodFriday, "Good Friday")
+                    closed(Dates.sundayToMonday(date(y, 5, 1)), "Labour Day")
+                    closed(Dates.sundayToMonday(date(y, 8, 9)), "National Day")
+                    closed(Dates.sundayToMonday(date(y, 12, 25)), "Christmas Day")
+                }
+            }
+            Currency.MXN -> holidays {
+                // Mexican bank holidays (CNBV): banks and Banxico's FIX are closed.
+                closed(date(y, 1, 1), "New Year's Day")
+                closed(Dates.nth(y, 2, MONDAY, 1), "Constitution Day")
+                closed(Dates.nth(y, 3, MONDAY, 3), "Benito Juárez's Birthday")
+                closed(easter.minusDays(3), "Holy Thursday")
+                closed(goodFriday, "Good Friday")
+                closed(date(y, 5, 1), "Labour Day")
+                closed(date(y, 9, 16), "Independence Day")
+                closed(date(y, 11, 2), "Day of the Dead")
+                closed(Dates.nth(y, 11, MONDAY, 3), "Revolution Day")
+                closed(date(y, 12, 12), "Day of the Virgin of Guadalupe")
+                closed(date(y, 12, 25), "Christmas Day")
+            }
+            Currency.ZAR -> holidays {
+                // South Africa: a holiday on a Sunday is kept on the Monday.
+                closed(Dates.sundayToMonday(date(y, 1, 1)), "New Year's Day")
+                closed(Dates.sundayToMonday(date(y, 3, 21)), "Human Rights Day")
+                closed(goodFriday, "Good Friday")
+                closed(easterMonday, "Family Day")
+                closed(Dates.sundayToMonday(date(y, 4, 27)), "Freedom Day")
+                closed(Dates.sundayToMonday(date(y, 5, 1)), "Workers' Day")
+                closed(Dates.sundayToMonday(date(y, 6, 16)), "Youth Day")
+                closed(Dates.sundayToMonday(date(y, 8, 9)), "National Women's Day")
+                closed(Dates.sundayToMonday(date(y, 9, 24)), "Heritage Day")
+                closed(Dates.sundayToMonday(date(y, 12, 16)), "Day of Reconciliation")
+                closed(Dates.sundayToMonday(date(y, 12, 25)), "Christmas Day")
+                closed(Dates.sundayToMonday(date(y, 12, 26)), "Day of Goodwill")
+            }
         }
         return built.mapValues { it.value.name }
     }
+
+    /** Singapore's weekday public holidays as gazetted by the Ministry of Manpower, with Mondays in lieu. */
+    private val SINGAPORE: Map<Int, List<Pair<String, String>>> = mapOf(
+        2026 to listOf(
+            "01-01" to "New Year's Day",
+            "02-17" to "Chinese New Year",
+            "02-18" to "Chinese New Year (day 2)",
+            "04-03" to "Good Friday",
+            "05-01" to "Labour Day",
+            "05-27" to "Hari Raya Haji",
+            "06-01" to "Vesak Day (Monday in lieu)",
+            "08-10" to "National Day (Monday in lieu)",
+            "11-09" to "Deepavali (Monday in lieu)",
+            "12-25" to "Christmas Day",
+        ),
+        2027 to listOf(
+            "01-01" to "New Year's Day",
+            "02-08" to "Chinese New Year (Monday in lieu)",
+            "03-10" to "Hari Raya Puasa",
+            "03-26" to "Good Friday",
+            "05-17" to "Hari Raya Haji",
+            "05-20" to "Vesak Day",
+            "08-09" to "National Day",
+            "10-28" to "Deepavali",
+        ),
+    )
 
     /** New Zealand's Matariki public holiday, set by law for each year. */
     private val MATARIKI = mapOf(

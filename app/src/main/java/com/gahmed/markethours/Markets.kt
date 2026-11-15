@@ -21,12 +21,15 @@ object Zones {
     val SYDNEY: ZoneId = ZoneId.of("Australia/Sydney")
     val TORONTO: ZoneId = ZoneId.of("America/Toronto")
     val AUCKLAND: ZoneId = ZoneId.of("Pacific/Auckland")
+    val SINGAPORE: ZoneId = ZoneId.of("Asia/Singapore")
+    val MEXICO_CITY: ZoneId = ZoneId.of("America/Mexico_City")
+    val JOHANNESBURG: ZoneId = ZoneId.of("Africa/Johannesburg")
 
     fun usDst(day: LocalDate): Boolean =
         NEW_YORK.rules.isDaylightSavings(ZonedDateTime.of(day, LocalTime.NOON, NEW_YORK).toInstant())
 }
 
-/** The G10 currencies, with the time zone their bank holidays follow. */
+/** The currencies the app follows (the G10 plus SGD, MXN and ZAR), with the time zone their bank holidays follow. */
 enum class Currency(val country: String, val zone: ZoneId) {
     USD("United States", Zones.NEW_YORK),
     EUR("Euro area", Zones.BERLIN),
@@ -37,7 +40,10 @@ enum class Currency(val country: String, val zone: ZoneId) {
     AUD("Australia", Zones.SYDNEY),
     NZD("New Zealand", Zones.AUCKLAND),
     NOK("Norway", Zones.OSLO),
-    SEK("Sweden", Zones.STOCKHOLM);
+    SEK("Sweden", Zones.STOCKHOLM),
+    SGD("Singapore", Zones.SINGAPORE),
+    MXN("Mexico", Zones.MEXICO_CITY),
+    ZAR("South Africa", Zones.JOHANNESBURG);
 
     companion object {
         fun of(code: String): Currency? = entries.firstOrNull { it.name == code }

@@ -42,6 +42,23 @@ class CalendarTest {
     }
 
     @Test
+    fun builtInReleasesForCurrenciesForexFactoryLacks() {
+        val merged = CalendarMerge.merge(ForexFactory.parse(sample), LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 31))
+        fun at(currency: String, title: String) = merged.filter { it.currency == currency && it.title == title }.mapNotNull { it.time }
+        // 10:00 Johannesburg (UTC+2), 06:00 Mexico City (UTC-6, no daylight saving), 13:00 Singapore (UTC+8).
+        assertTrue(Instant.parse("2026-11-18T08:00:00Z") in at("ZAR", "CPI"))
+        assertTrue(Instant.parse("2026-11-19T13:00:00Z") in at("ZAR", "SARB Interest Rate Decision"))
+        assertTrue(Instant.parse("2026-12-09T12:00:00Z") in at("MXN", "CPI (monthly)"))
+        assertTrue(Instant.parse("2026-12-17T19:00:00Z") in at("MXN", "Banxico Interest Rate Decision"))
+        assertTrue(Instant.parse("2026-11-23T05:00:00Z") in at("SGD", "CPI"))
+        // Their bank holidays are in the calendar too.
+        assertTrue(merged.any { it.currency == "MXN" && it.impact == Impact.HOLIDAY && it.title == "Revolution Day" && it.date == LocalDate.of(2026, 11, 16) })
+        assertTrue(merged.any { it.currency == "ZAR" && it.impact == Impact.HOLIDAY && it.title == "Day of Reconciliation" })
+        assertTrue(merged.any { it.currency == "SGD" && it.impact == Impact.HOLIDAY && it.title == "Christmas Day" })
+        assertTrue(merged.filter { it.currency in setOf("SGD", "MXN", "ZAR") }.all { it.isTracked })
+    }
+
+    @Test
     fun ffWeekEndsOnSaturday() {
         assertEquals(LocalDate.of(2026, 10, 17), CalendarMerge.ffCoversUntil(ForexFactory.parse(sample)))
     }

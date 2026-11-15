@@ -124,6 +124,26 @@ class HolidaysTest {
     }
 
     @Test
+    fun singaporeMexicoSouthAfrica2026() {
+        assertEquals(
+            listOf("01-01", "02-17", "02-18", "04-03", "05-01", "05-27", "06-01", "08-10", "11-09", "12-25"),
+            bank(Currency.SGD, 2026),
+        )
+        assertEquals(
+            listOf("01-01", "02-08", "03-10", "03-26", "05-17", "05-20", "08-09", "10-28"),
+            bank(Currency.SGD, 2027),
+        )
+        assertEquals(
+            listOf("01-01", "02-02", "03-16", "04-02", "04-03", "05-01", "09-16", "11-02", "11-16", "12-25"),
+            bank(Currency.MXN, 2026),
+        )
+        assertEquals(
+            listOf("01-01", "04-03", "04-06", "04-27", "05-01", "06-16", "08-10", "09-24", "12-16", "12-25"),
+            bank(Currency.ZAR, 2026),
+        )
+    }
+
+    @Test
     fun bankHolidays2026() {
         assertEquals(
             listOf("01-01", "01-19", "02-16", "05-25", "06-19", "07-03", "09-07", "10-12", "11-11", "11-26", "12-25"),

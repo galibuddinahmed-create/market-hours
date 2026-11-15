@@ -128,7 +128,7 @@ class Prefs(context: Context) : AlertConfig {
 
     /** Whether an event passes the calendar's currency filter (alerts use the same filter). */
     override fun currencyPasses(event: EconEvent): Boolean =
-        if (event.isG10) currencyShown(event.currency) else showOther
+        if (event.isTracked) currencyShown(event.currency) else showOther
 
     fun eventShown(event: EconEvent): Boolean = currencyPasses(event) && impactShown(event.impact)
 

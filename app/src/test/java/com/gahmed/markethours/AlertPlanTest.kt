@@ -27,7 +27,7 @@ class AlertPlanTest {
         override fun sessionAlert(session: FxSession, opening: Boolean) = sessionModes[session to opening] ?: AlertMode.OFF
         override fun indexAlert(key: String, alert: IndexAlert) = indexModes[key to alert] ?: AlertMode.OFF
         override fun eventAlert(event: EconEvent) = if (event.impact == Impact.HIGH) highImpact else AlertMode.OFF
-        override fun currencyPasses(event: EconEvent) = event.isG10
+        override fun currencyPasses(event: EconEvent) = event.isTracked
     }
 
     private fun at(utc: String): Instant = Instant.parse("${utc}:00Z")

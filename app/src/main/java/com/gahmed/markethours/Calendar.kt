@@ -42,7 +42,8 @@ data class EconEvent(
     /** Stable across refreshes, for remembering a per-event bell. */
     val key: String get() = "$currency|$title|$date"
 
-    val isG10: Boolean get() = Currency.of(currency) != null
+    /** One of the app's own currencies (the G10, SGD, MXN, ZAR), rather than CNY or a global item. */
+    val isTracked: Boolean get() = Currency.of(currency) != null
 }
 
 object CurrencyZones {
@@ -88,39 +89,100 @@ object ForexFactory {
     }
 }
 
-/** Norway's and Sweden's rate decisions, which ForexFactory doesn't carry (from norges-bank.no and riksbank.se). */
-object CentralBanks {
+/**
+ * Releases for the currencies ForexFactory doesn't carry, typed in from each official calendar:
+ * norges-bank.no, riksbank.se, banxico.org.mx and INEGI's calendar (inegi.org.mx), resbank.co.za
+ * and statssa.gov.za, mas.gov.sg. Add new dates as each publishes its next schedule.
+ */
+object BuiltInReleases {
 
-    private class Bank(val currency: Currency, val name: String, val zone: ZoneId, val time: LocalTime, val dates: List<String>, val reportDates: Set<String>)
+    private class Series(
+        val currency: Currency,
+        val title: String,
+        val zone: ZoneId,
+        val time: LocalTime,
+        val impact: Impact,
+        val dates: List<String>,
+        /** Extra words for particular dates, e.g. " + Monetary Policy Report". */
+        val extra: Map<String, String> = emptyMap(),
+    )
 
-    private val banks = listOf(
-        Bank(
-            Currency.NOK, "Norges Bank Policy Rate Decision", Zones.OSLO, LocalTime.of(10, 0),
+    private fun at(hour: Int, minute: Int = 0): LocalTime = LocalTime.of(hour, minute)
+
+    private val series = listOf(
+        Series(
+            Currency.NOK, "Norges Bank Policy Rate Decision", Zones.OSLO, at(10), Impact.HIGH,
             listOf(
                 "2026-11-05", "2026-12-17", "2027-01-21", "2027-03-18", "2027-05-05",
                 "2027-06-17", "2027-08-19", "2027-09-23", "2027-11-04", "2027-12-16",
             ),
-            setOf("2026-12-17", "2027-03-18", "2027-06-17", "2027-09-23", "2027-12-16"),
+            listOf("2026-12-17", "2027-03-18", "2027-06-17", "2027-09-23", "2027-12-16").associateWith { " + Monetary Policy Report" },
         ),
-        Bank(
-            Currency.SEK, "Riksbank Policy Rate Decision", Zones.STOCKHOLM, LocalTime.of(9, 30),
+        Series(
+            Currency.SEK, "Riksbank Policy Rate Decision", Zones.STOCKHOLM, at(9, 30), Impact.HIGH,
             listOf("2026-11-04", "2026-12-16", "2027-02-03", "2027-03-24", "2027-05-05", "2027-06-22"),
-            setOf("2026-12-16", "2027-03-24", "2027-06-22"),
+            listOf("2026-12-16", "2027-03-24", "2027-06-22").associateWith { " + Monetary Policy Report" },
         ),
+        // Mexico: Banxico at 13:00, INEGI at 06:00 Mexico City (no daylight saving since 2022).
+        // Banxico's 2027 decision dates aren't published yet.
+        Series(Currency.MXN, "Banxico Interest Rate Decision", Zones.MEXICO_CITY, at(13), Impact.HIGH, listOf("2026-12-17")),
+        Series(
+            Currency.MXN, "CPI (monthly)", Zones.MEXICO_CITY, at(6), Impact.HIGH,
+            listOf("2026-12-09", "2027-01-07", "2027-02-09", "2027-03-09", "2027-04-08", "2027-05-07", "2027-06-09"),
+        ),
+        Series(
+            Currency.MXN, "CPI (first half of month)", Zones.MEXICO_CITY, at(6), Impact.MEDIUM,
+            listOf("2026-11-24", "2026-12-23", "2027-01-22", "2027-02-24", "2027-03-23", "2027-04-22", "2027-05-24", "2027-06-24"),
+        ),
+        Series(Currency.MXN, "GDP Flash Estimate (quarterly)", Zones.MEXICO_CITY, at(6), Impact.MEDIUM, listOf("2027-01-29", "2027-04-30")),
+        Series(Currency.MXN, "GDP (quarterly)", Zones.MEXICO_CITY, at(6), Impact.LOW, listOf("2026-11-23", "2027-02-24", "2027-05-24")),
+        Series(
+            Currency.MXN, "Economic Activity (IGAE)", Zones.MEXICO_CITY, at(6), Impact.LOW,
+            listOf("2026-11-23", "2026-12-23", "2027-01-25", "2027-02-24", "2027-03-24", "2027-04-23", "2027-05-24", "2027-06-24"),
+        ),
+        Series(
+            Currency.MXN, "Unemployment Rate", Zones.MEXICO_CITY, at(6), Impact.LOW,
+            listOf("2026-11-26", "2026-12-24", "2027-01-21", "2027-03-04", "2027-04-06", "2027-04-29", "2027-06-03"),
+        ),
+        Series(
+            Currency.MXN, "Trade Balance", Zones.MEXICO_CITY, at(6), Impact.LOW,
+            listOf("2026-11-27", "2026-12-23", "2027-01-26", "2027-02-26", "2027-03-24", "2027-04-27", "2027-05-25", "2027-06-25"),
+        ),
+        // South Africa: the SARB statement at 15:00, Stats SA's CPI at 10:00 Johannesburg.
+        Series(
+            Currency.ZAR, "SARB Interest Rate Decision", Zones.JOHANNESBURG, at(15), Impact.HIGH,
+            listOf("2026-11-19", "2027-01-28", "2027-03-18", "2027-05-27", "2027-07-22", "2027-09-29", "2027-11-25"),
+        ),
+        Series(
+            Currency.ZAR, "CPI", Zones.JOHANNESBURG, at(10), Impact.HIGH,
+            listOf("2026-11-18", "2026-12-15", "2027-01-20", "2027-02-17", "2027-03-24"),
+        ),
+        // Singapore: the MAS statement at 08:00, CPI (MAS and MTI) at 13:00 Singapore.
+        Series(
+            Currency.SGD, "MAS Monetary Policy Statement", Zones.SINGAPORE, at(8), Impact.HIGH, listOf("2027-01-29"),
+            mapOf("2027-01-29" to " (due by this date)"),
+        ),
+        Series(Currency.SGD, "CPI", Zones.SINGAPORE, at(13), Impact.MEDIUM, listOf("2026-11-23", "2026-12-23", "2027-01-25", "2027-02-23")),
     )
 
-    /** The last date the built-in list covers, so the app can say when it needs updating. */
-    val knownUntil: LocalDate = LocalDate.of(2027, 6, 22)
+    /** The last built-in date per currency, so the app can say how far ahead each is known. */
+    val knownUntil: Map<Currency, LocalDate> =
+        series.groupBy { it.currency }.mapValues { (_, list) -> list.flatMap { it.dates }.maxOf { LocalDate.parse(it) } }
 
-    fun events(): List<EconEvent> = banks.flatMap { bank ->
-        bank.dates.map { text ->
+    /** "NOK to Dec 2027, SEK to Jun 2027, …" */
+    fun coverage(): String = knownUntil.entries.joinToString(", ") { (c, d) ->
+        "${c.name} to ${d.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} ${d.year}"
+    }
+
+    fun events(): List<EconEvent> = series.flatMap { s ->
+        s.dates.map { text ->
             val date = LocalDate.parse(text)
             EconEvent(
-                title = bank.name + if (text in bank.reportDates) " + Monetary Policy Report" else "",
-                currency = bank.currency.name,
-                time = ZonedDateTime.of(date, bank.time, bank.zone).toInstant(),
+                title = s.title + s.extra[text].orEmpty(),
+                currency = s.currency.name,
+                time = ZonedDateTime.of(date, s.time, s.zone).toInstant(),
                 date = date,
-                impact = Impact.HIGH,
+                impact = s.impact,
                 source = Source.CENTRAL_BANK,
             )
         }
@@ -128,8 +190,8 @@ object CentralBanks {
 }
 
 /**
- * Everything the calendar shows: ForexFactory's week, the built-in Norges Bank / Riksbank
- * decisions, and every G10 bank holiday worked out by the app. A holiday the app knows replaces
+ * Everything the calendar shows: ForexFactory's week, the built-in releases for NOK, SEK, SGD,
+ * MXN and ZAR, and every bank holiday worked out by the app. A holiday the app knows replaces
  * ForexFactory's plain "Bank Holiday" line for the same currency and day.
  */
 object CalendarMerge {
@@ -143,7 +205,7 @@ object CalendarMerge {
         val known = holidays.map { it.currency to it.date }.toSet()
         val ffCurrencies = ff.map { it.currency }.toSet()
         val fromFf = ff.filter { it.impact != Impact.HOLIDAY || (it.currency to it.date) !in known }
-        val banks = CentralBanks.events().filter { it.currency !in ffCurrencies }
+        val banks = BuiltInReleases.events().filter { it.currency !in ffCurrencies }
         return (fromFf + banks + holidays)
             .filter { it.date >= from.minusDays(1) && it.date <= to.plusDays(1) }
             .sortedWith(compareBy<EconEvent>({ sortTime(it) }, { it.impact.ordinal }))

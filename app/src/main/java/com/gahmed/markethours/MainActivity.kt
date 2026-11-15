@@ -522,8 +522,8 @@ class MainActivity : Activity() {
             events.forEach { content.addView(eventRow(it, times, now)) }
         }
         hint("Times are ${times.clockName}. Tap a bell to set that release's alert (🔕 → 🔔 → ⏰); press and hold to go back " +
-            "to the impact level's default in ⚙ Settings. NOK and SEK: only Norges Bank and Riksbank rate decisions are " +
-            "included (built in until ${CentralBanks.knownUntil}), as ForexFactory doesn't cover them.")
+            "to the impact level's default in ⚙ Settings. ForexFactory doesn't cover NOK, SEK, SGD, MXN or ZAR, so their " +
+            "main releases are built in from each official calendar (${BuiltInReleases.coverage()}), without forecasts or previous figures.")
     }
 
     private fun toggle(text: String, on: Boolean, onChange: (Boolean) -> Unit): TextView = TextView(this).apply {

@@ -1,12 +1,12 @@
 # Market Hours
 
-Android app for a G10 forex and index CFD trader: which sessions and markets are open right now, an economic calendar with bank holidays, and alerts you choose.
+Android app for a forex (G10 plus SGD, MXN, ZAR) and index CFD trader: which sessions and markets are open right now, an economic calendar with bank holidays, and alerts you choose.
 
 - **Sessions tab:** Sydney, Tokyo (Asian), Frankfurt, London and New York, with a 24-hour timeline, overlaps, and each session's status. Hours are in each centre's local time (so they follow its daylight saving) and can be changed in Settings.
 - **Indices tab:** the 12 indices of IndexMomentumMatrix (US500, NAS100, US30, US2000, GER40, UK100, EU50, FRA40, E35, JP225, HK50, AUS200). For each: whether the **cash market** is open, and whether the **futures market** its CFD price follows outside cash hours is open (CME, Eurex, ICE, Euronext, MEFF, HKFE, ASX 24), with lunch breaks, holidays and early closes.
 - **Indices on or off:** Settings → Indices switches the whole section off (tab, widget and notification lines, calendar closures, index alerts) for forex-only use.
 - **Swipe** left or right anywhere to move between tabs.
-- **Calendar tab:** ForexFactory's week of releases (forecast and previous), every G10 bank holiday, index market closures, and the Norges Bank / Riksbank rate decisions. Filter by currency and impact.
+- **Calendar tab:** ForexFactory's week of releases (forecast and previous), built-in releases for NOK, SEK, SGD, MXN and ZAR, bank holidays for all 13 currencies, and index market closures. Filter by currency and impact.
 - **Alerts:** every session open/close, every index cash/futures open/close and every release (by impact, or one by one) cycles 🔕 nothing → 🔔 notification → ⏰ alarm, a chosen number of minutes before. Alarms ring at alarm volume, even on silent, until stopped.
 - **Morning summary** (7:00 by default): today's bank holidays, market closures and high-impact news.
 - **Quiet hours** (22:00–07:00 by default, phone's clock): alerts arrive silently.
@@ -18,8 +18,8 @@ Android app for a G10 forex and index CFD trader: which sessions and markets are
 | What | Source |
 |---|---|
 | Releases (USD, EUR, GBP, JPY, AUD, NZD, CAD, CHF, CNY, global) | ForexFactory's free weekly export, `https://nfs.faireconomy.media/ff_calendar_thisweek.json`, refreshed every 3 hours. One week at a time, Sunday to Saturday. |
-| NOK and SEK | Only the Norges Bank and Riksbank rate decisions, built in (`CentralBanks` in `Calendar.kt`) up to June 2027. Add new dates there when the banks publish them. |
-| Bank holidays (all 10 G10 currencies) | Worked out from each country's rules (`BankHolidays` in `Holidays.kt`). New Zealand's Matariki dates are listed to 2032. |
+| NOK, SEK, SGD, MXN, ZAR | Built in (`BuiltInReleases` in `Calendar.kt`) from each official calendar: rate decisions for all five (Norges Bank, Riksbank, MAS, Banxico, SARB), CPI for SGD and ZAR (MAS/MTI, Stats SA), and CPI, GDP, IGAE, unemployment and trade for MXN (INEGI's public calendar file `inegi.org.mx/contenidos/saladeprensa/doc/inegi.ics`). No forecasts or previous figures. Add new dates as each institution publishes its next schedule (Banxico's 2027 decision dates were not yet out in November 2026). |
+| Bank holidays (all 13 currencies) | Worked out from each country's rules (`BankHolidays` in `Holidays.kt`). New Zealand's Matariki dates are listed to 2032; Singapore's lunar and Islamic holidays are listed for 2026–2027 from mom.gov.sg. |
 | Exchange holidays and early closes | Worked out from each exchange's rules (`ExchangeHolidays`). Hong Kong's lunar holidays are listed for 2026–2027 from gov.hk; add each new year when it is gazetted (usually in May). |
 | Futures hours | Exchange specifications, checked against the hours Fusion's index CFDs actually quoted in 2025–2026 (E35 uses Fusion's 08:00–20:00, not MEFF's 22:00; JP225 follows the CME Nikkei future). |
 

@@ -104,7 +104,7 @@ class SettingsActivity : Activity() {
                 }
             }
         })
-        note("Lists today's bank holidays (G10), index market closures and early closes, and – if ticked – the day's high-impact releases, plus tomorrow's holidays. Nothing is sent on a day with none of these.")
+        note("Lists today's bank holidays, index market closures and early closes, and – if ticked – the day's high-impact releases, plus tomorrow's holidays. Nothing is sent on a day with none of these.")
 
         // Indices.
         section("Indices")
@@ -193,8 +193,8 @@ class SettingsActivity : Activity() {
 
         section("About the data")
         note("• Economic calendar: ForexFactory's free weekly export (USD, EUR, GBP, JPY, AUD, NZD, CAD, CHF, plus CNY and global items). It is refreshed every 3 hours and holds one week, Sunday to Saturday.\n" +
-            "• NOK and SEK: Norges Bank and Riksbank rate decisions are built in (to ${CentralBanks.knownUntil}). Other Norwegian and Swedish releases aren't available for free.\n" +
-            "• Bank holidays for all ten G10 currencies, and every exchange holiday and early close, are worked out by the app from each country's and exchange's rules. Hong Kong's lunar holidays are built in to the end of 2027.\n" +
+            "• NOK, SEK, SGD, MXN and ZAR: ForexFactory doesn't cover them, so their main releases are built in from each official calendar – rate decisions for all five, CPI for SGD and ZAR, and CPI, GDP, activity, jobs and trade for MXN (${BuiltInReleases.coverage()}). Forecasts and previous figures aren't included.\n" +
+            "• Bank holidays for all 13 currencies (G10, SGD, MXN, ZAR), and every exchange holiday and early close, are worked out by the app from each country's and exchange's rules. Hong Kong's lunar holidays are built in to the end of 2027.\n" +
             "• Futures hours match what Fusion's index CFDs trade (checked on its 2025–2026 price history).")
         refresh()
     }
