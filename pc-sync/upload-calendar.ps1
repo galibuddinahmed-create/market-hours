@@ -1,13 +1,13 @@
 # Uploads SesCompanion's MT5 calendar file to the Market Hours app's secret gist, when it has changed.
 # Run every 15 minutes by the "Market Hours calendar sync" scheduled task (see install-task.ps1).
-# Uses the GitHub CLI (gh) login already on this PC. Log: %LOCALAPPDATA%\MarketHoursSync\upload.log
+# Uses the GitHub CLI (gh) login already on this PC. Log: upload.log next to this script
+# (installed in %USERPROFILE%\MarketHoursSync).
 param(
     [string]$GistId = '5136ddd82ad37063ace4c2df5f9672da'
 )
 
 $src = Join-Path $env:APPDATA 'MetaQuotes\Terminal\Common\Files\SesCompanion\calendar.json'
-$stateDir = Join-Path $env:LOCALAPPDATA 'MarketHoursSync'
-New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+$stateDir = $PSScriptRoot
 $logFile = Join-Path $stateDir 'upload.log'
 $hashFile = Join-Path $stateDir 'last-hash.txt'
 

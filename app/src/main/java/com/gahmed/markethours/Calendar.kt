@@ -214,7 +214,17 @@ object CalendarMerge {
         val known = holidays.map { it.currency to it.date }.toSet()
         val ffCurrencies = ff.map { it.currency }.toSet()
         val fromFf = ff.filter { it.impact != Impact.HOLIDAY || (it.currency to it.date) !in known }
-        val fromMt5 = mt5?.events.orEmpty().filter { it.currency in Mt5Feed.CURRENCIES && it.currency !in ffCurrencies }
+        // MT5 rates some key releases low (South Africa's CPI, for one). Where a typed-in release
+        // falls at the same moment, the more important of the two ratings counts.
+        val builtInImpact = BuiltInReleases.events().filter { it.time != null }
+            .groupBy({ it.currency to it.time }, { it.impact })
+            .mapValues { (_, impacts) -> impacts.minBy { it.ordinal } }
+        val fromMt5 = mt5?.events.orEmpty()
+            .filter { it.currency in Mt5Feed.CURRENCIES && it.currency !in ffCurrencies }
+            .map { e ->
+                val typed = builtInImpact[e.currency to e.time]
+                if (typed != null && typed.ordinal < e.impact.ordinal) e.copy(impact = typed) else e
+            }
         val mt5Currencies = fromMt5.map { it.currency }.toSet()
         val banks = BuiltInReleases.events().filter { b ->
             b.currency !in ffCurrencies && !(mt5 != null && b.currency in mt5Currencies && mt5.covers(b))

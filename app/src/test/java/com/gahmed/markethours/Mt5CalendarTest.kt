@@ -17,7 +17,7 @@ class Mt5CalendarTest {
         {"v":1,"source":"MT5 calendar via SesCompanion 1.10","server":"FusionMarkets-Demo","generated":${s("2026-11-15T07:30:00Z")},
          "from":${s("2026-11-14T00:00:00Z")},"to":${s("2026-11-26T00:00:00Z")},"events":[
          {"id":1,"ccy":"MXN","country":"MX","name":"Inflation Rate y/y","imp":3,"t":${s("2026-11-24T12:00:00Z")},"mode":0,"actual":"","forecast":"3.6%","previous":"3.8%","revised":""},
-         {"id":2,"ccy":"ZAR","country":"ZA","name":"CPI y/y","imp":3,"t":${s("2026-11-18T08:00:00Z")},"mode":0,"actual":"3.4%","forecast":"3.2%","previous":"3.1%","revised":"3.2%"},
+         {"id":2,"ccy":"ZAR","country":"ZA","name":"CPI y/y","imp":1,"t":${s("2026-11-18T08:00:00Z")},"mode":0,"actual":"3.4%","forecast":"3.2%","previous":"3.1%","revised":"3.2%"},
          {"id":3,"ccy":"SGD","country":"SG","name":"Deepavali","imp":0,"t":${s("2026-11-08T16:00:00Z")},"mode":1,"actual":"","forecast":"","previous":"","revised":""},
          {"id":4,"ccy":"USD","country":"US","name":"Retail Sales m/m","imp":3,"t":${s("2026-11-17T13:30:00Z")},"mode":0,"actual":"","forecast":"0.3%","previous":"0.5%","revised":""},
          {"id":5,"ccy":"NOK","country":"NO","name":"Some All-Day Item","imp":1,"t":${s("2026-11-19T23:00:00Z")},"mode":1,"actual":"","forecast":"","previous":"","revised":""},
@@ -35,7 +35,7 @@ class Mt5CalendarTest {
         assertEquals("3.2%", zar.forecast)
         assertEquals("3.1%", zar.previous)
         assertEquals("3.2%", zar.revised)
-        assertEquals(Impact.HIGH, zar.impact)
+        assertEquals(Impact.LOW, zar.impact)   // as MT5 rates it
         assertEquals(Source.MT5, zar.source)
         // All-day: no time, dated in Oslo (23:00 GMT on the 19th is the 20th there).
         val nok = week.events.single { it.currency == "NOK" }
@@ -64,6 +64,10 @@ class Mt5CalendarTest {
         // ...but after it, the typed-in dates still show.
         assertTrue(hasAt("MXN", "CPI (first half of month)", "2026-12-23T12:00:00Z"))
         assertTrue(hasAt("ZAR", "CPI", "2026-12-15T08:00:00Z"))
+        // MT5 rates South Africa's CPI low; the typed-in release at that moment makes it high.
+        val zarCpi = merged.single { it.currency == "ZAR" && it.title == "CPI y/y" }
+        assertEquals(Impact.HIGH, zarCpi.impact)
+        assertEquals("3.4%", zarCpi.actual)
         // SGD isn't in the file, so its typed-in CPI stays.
         assertTrue(has("SGD", "CPI"))
         // Holidays are still worked out by the app.
