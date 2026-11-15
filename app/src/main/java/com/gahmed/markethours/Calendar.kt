@@ -26,7 +26,8 @@ enum class Impact(val label: String, val dot: String) {
     }
 }
 
-enum class Source { FOREX_FACTORY, CENTRAL_BANK, HOLIDAY_RULES }
+/** CENTRAL_BANK: typed into the app (BuiltInReleases); MT5: SesCompanion's upload of MT5's calendar. */
+enum class Source { FOREX_FACTORY, CENTRAL_BANK, HOLIDAY_RULES, MT5 }
 
 /** One calendar entry. [time] is null for all-day items (bank holidays); [date] is in the currency's home country. */
 data class EconEvent(
@@ -38,6 +39,10 @@ data class EconEvent(
     val forecast: String = "",
     val previous: String = "",
     val source: Source,
+    /** The released figure (MT5 only; ForexFactory's free feed has none). */
+    val actual: String = "",
+    /** The previous figure as revised with this release (MT5 only). */
+    val revised: String = "",
 ) {
     /** Stable across refreshes, for remembering a per-event bell. */
     val key: String get() = "$currency|$title|$date"
@@ -196,7 +201,11 @@ object BuiltInReleases {
  */
 object CalendarMerge {
 
-    fun merge(ff: List<EconEvent>, from: LocalDate, to: LocalDate): List<EconEvent> {
+    /**
+     * [mt5]: SesCompanion's upload. Inside the span it covers, its events replace the built-in
+     * releases for [Mt5Feed.CURRENCIES] (unless ForexFactory carries that currency).
+     */
+    fun merge(ff: List<EconEvent>, from: LocalDate, to: LocalDate, mt5: Mt5Week? = null): List<EconEvent> {
         val holidays = Currency.entries.flatMap { currency ->
             BankHolidays.between(currency, from, to).map { (date, name) ->
                 EconEvent(name, currency.name, null, date, Impact.HOLIDAY, source = Source.HOLIDAY_RULES)
@@ -205,8 +214,12 @@ object CalendarMerge {
         val known = holidays.map { it.currency to it.date }.toSet()
         val ffCurrencies = ff.map { it.currency }.toSet()
         val fromFf = ff.filter { it.impact != Impact.HOLIDAY || (it.currency to it.date) !in known }
-        val banks = BuiltInReleases.events().filter { it.currency !in ffCurrencies }
-        return (fromFf + banks + holidays)
+        val fromMt5 = mt5?.events.orEmpty().filter { it.currency in Mt5Feed.CURRENCIES && it.currency !in ffCurrencies }
+        val mt5Currencies = fromMt5.map { it.currency }.toSet()
+        val banks = BuiltInReleases.events().filter { b ->
+            b.currency !in ffCurrencies && !(mt5 != null && b.currency in mt5Currencies && mt5.covers(b))
+        }
+        return (fromFf + fromMt5 + banks + holidays)
             .filter { it.date >= from.minusDays(1) && it.date <= to.plusDays(1) }
             .sortedWith(compareBy<EconEvent>({ sortTime(it) }, { it.impact.ordinal }))
     }

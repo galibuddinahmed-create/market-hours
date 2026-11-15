@@ -92,6 +92,7 @@ class MainActivity : Activity() {
         prefs.pruneEventAlerts(LocalDate.now())
         Scheduler.update(this)
         CalendarStore.refreshAsync(this, CalendarStore.MAX_AGE_MS) { render() }
+        Mt5Store.refreshAsync(this) { runOnUiThread { render() } }
         render()
         handler.post(ticker)
     }
@@ -487,10 +488,18 @@ class MainActivity : Activity() {
             else -> "ForexFactory week updated ${times.time(Instant.ofEpochMilli(fetched), now)}" +
                 (error?.let { "\nLast try failed: $it" } ?: "")
         }
-        status.addWeighted(label(statusText, 13f, alpha = 0.75f, color = if (error != null && fetched == 0L) getColor(R.color.problem) else null))
+        val mt5 = Mt5Store.week(this)
+        val mt5Age = mt5?.let { now.toEpochMilli() - it.generated.toEpochMilli() }
+        val mt5Text = when {
+            mt5 == null -> "\nMT5 figures (NOK SEK SGD MXN ZAR): none received yet – open MT5 with SesCompanion on a chart"
+            mt5Age!! > Mt5Store.STALE_MS -> "\nMT5 figures last saved ${times.time(mt5.generated, now)} – is MT5 open with SesCompanion?"
+            else -> "\nMT5 figures (NOK SEK SGD MXN ZAR) saved ${times.time(mt5.generated, now)}"
+        }
+        status.addWeighted(label(statusText + mt5Text, 13f, alpha = 0.75f, color = if (error != null && fetched == 0L) getColor(R.color.problem) else null))
         status.addView(Button(this).apply {
             text = "Refresh"
             setOnClickListener {
+                Mt5Store.refreshAsync(this@MainActivity, force = true) { runOnUiThread { render() } }
                 val started = CalendarStore.refreshAsync(this@MainActivity, 0L) { err ->
                     toast(err ?: "Calendar updated")
                     render()
@@ -554,9 +563,16 @@ class MainActivity : Activity() {
         val middle = column()
         middle.addView(label(coloured("${e.currency}  " to null, e.title to null), 15f, bold = e.impact == Impact.HIGH))
         val numbers = listOfNotNull(
+            e.actual.takeIf { it.isNotEmpty() }?.let { "Actual $it" },
             e.forecast.takeIf { it.isNotEmpty() }?.let { "Forecast $it" },
-            e.previous.takeIf { it.isNotEmpty() }?.let { "Previous $it" },
-            if (e.source == Source.CENTRAL_BANK) "built in" else null,
+            e.previous.takeIf { it.isNotEmpty() }?.let { prev ->
+                "Previous $prev" + (e.revised.takeIf { it.isNotEmpty() && it != prev }?.let { " (revised $it)" } ?: "")
+            },
+            when (e.source) {
+                Source.CENTRAL_BANK -> "built in"
+                Source.MT5 -> "MT5"
+                else -> null
+            },
         )
         if (numbers.isNotEmpty()) middle.addView(label(numbers.joinToString(" · "), 12f, alpha = 0.7f))
         line.addWeighted(middle)

@@ -24,7 +24,8 @@ class AlarmReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         Thread {
             try {
-                CalendarStore.download(app)
+                if (System.currentTimeMillis() >= CalendarStore.nextFetchAt(app)) CalendarStore.download(app)
+                if (Mt5Store.isDue(app)) Mt5Store.download(app)
                 Scheduler.update(app)
             } finally {
                 pending.finish()

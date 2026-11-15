@@ -96,7 +96,8 @@ object Scheduler {
         }
 
         val fetchIntent = pendingIntent(context, REQUEST_FETCH, ACTION_FETCH)
-        val fetchAt = maxOf(CalendarStore.nextFetchAt(context), now.toEpochMilli() + 60_000L)
+        // ForexFactory every 3 hours, SesCompanion's MT5 figures every 30 minutes.
+        val fetchAt = maxOf(minOf(CalendarStore.nextFetchAt(context), Mt5Store.nextFetchAt(context)), now.toEpochMilli() + 60_000L)
         try {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fetchAt, fetchIntent)
         } catch (e: Exception) {

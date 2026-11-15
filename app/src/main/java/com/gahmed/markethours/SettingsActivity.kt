@@ -193,7 +193,8 @@ class SettingsActivity : Activity() {
 
         section("About the data")
         note("• Economic calendar: ForexFactory's free weekly export (USD, EUR, GBP, JPY, AUD, NZD, CAD, CHF, plus CNY and global items). It is refreshed every 3 hours and holds one week, Sunday to Saturday.\n" +
-            "• NOK, SEK, SGD, MXN and ZAR: ForexFactory doesn't cover them, so their main releases are built in from each official calendar – rate decisions for all five, CPI for SGD and ZAR, and CPI, GDP, activity, jobs and trade for MXN (${BuiltInReleases.coverage()}). Forecasts and previous figures aren't included.\n" +
+            "• NOK, SEK, SGD, MXN and ZAR from MT5: SesCompanion on your PC saves MT5's calendar (with forecast, previous and actual) and a Windows task uploads it every 15 minutes; the app reads it every 30 minutes. It only updates while MT5 is open with SesCompanion on a chart.\n" +
+            "• When MT5's figures aren't there, the main releases for those five are built in from each official calendar – rate decisions for all five, CPI for SGD and ZAR, and CPI, GDP, activity, jobs and trade for MXN (${BuiltInReleases.coverage()}). Forecasts and previous figures aren't included.\n" +
             "• Bank holidays for all 13 currencies (G10, SGD, MXN, ZAR), and every exchange holiday and early close, are worked out by the app from each country's and exchange's rules. Hong Kong's lunar holidays are built in to the end of 2027.\n" +
             "• Futures hours match what Fusion's index CFDs trade (checked on its 2025–2026 price history).")
         refresh()

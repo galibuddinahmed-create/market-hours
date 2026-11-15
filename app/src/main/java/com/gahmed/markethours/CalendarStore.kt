@@ -45,7 +45,7 @@ object CalendarStore {
 
     /** The merged calendar from [from] to [to]. */
     fun events(context: Context, from: LocalDate, to: LocalDate): List<EconEvent> =
-        CalendarMerge.merge(ffEvents(context), from, to)
+        CalendarMerge.merge(ffEvents(context), from, to, Mt5Store.week(context))
 
     fun lastFetch(context: Context): Long = Prefs(context).sp.getLong(K_FETCHED, 0L)
 
