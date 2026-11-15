@@ -54,14 +54,16 @@ class Mt5CalendarTest {
         val week = Mt5Feed.parse(sample)!!
         val merged = CalendarMerge.merge(emptyList(), LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 31), week)
         fun has(currency: String, title: String) = merged.any { it.currency == currency && it.title == title }
+        fun hasAt(currency: String, title: String, utc: String) =
+            merged.any { it.currency == currency && it.title == title && it.time == Instant.parse(utc) }
         // Inside the file's span, MT5 replaces the typed-in dates for the currencies it carries...
         assertTrue(has("MXN", "Inflation Rate y/y"))
-        assertFalse(has("MXN", "CPI (first half of month)"))
-        assertFalse(has("ZAR", "CPI"))
+        assertFalse(hasAt("MXN", "CPI (first half of month)", "2026-11-24T12:00:00Z"))
+        assertFalse(hasAt("ZAR", "CPI", "2026-11-18T08:00:00Z"))
+        assertFalse(hasAt("ZAR", "SARB Interest Rate Decision", "2026-11-19T13:00:00Z"))
         // ...but after it, the typed-in dates still show.
-        assertTrue(has("MXN", "CPI (monthly)"))
-        // (The 19 November SARB decision is inside the span, and this sample file lacks it.)
-        assertFalse(has("ZAR", "SARB Interest Rate Decision"))
+        assertTrue(hasAt("MXN", "CPI (first half of month)", "2026-12-23T12:00:00Z"))
+        assertTrue(hasAt("ZAR", "CPI", "2026-12-15T08:00:00Z"))
         // SGD isn't in the file, so its typed-in CPI stays.
         assertTrue(has("SGD", "CPI"))
         // Holidays are still worked out by the app.
