@@ -172,7 +172,7 @@ class SetupActivity : Activity() {
             })
         }
 
-        val refresh = {
+        val refresh: () -> Unit = {
             val done = isDone?.invoke()
             if (done == true) {
                 numBadge.text = "✓"
