@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -41,10 +40,10 @@ object StateText {
         else -> "○"
     }
 
-    const val GREEN = 0xFF43A047.toInt()
-    const val AMBER = 0xFFFB8C00.toInt()
-    const val GREY = 0xFF90A4AE.toInt()
-    const val RED = 0xFFE53935.toInt()
+    const val GREEN = 0xFF10B981.toInt()
+    const val AMBER = 0xFFF59E0B.toInt()
+    const val GREY = 0xFF64748B.toInt()
+    const val RED = 0xFFEF4444.toInt()
 
     fun color(state: VenueState): Int = when {
         state.open -> GREEN
@@ -54,9 +53,9 @@ object StateText {
 
     fun impactColor(impact: Impact): Int = when (impact) {
         Impact.HIGH -> RED
-        Impact.MEDIUM -> 0xFFFB8C00.toInt()
-        Impact.LOW -> 0xFFFDD835.toInt()
-        Impact.HOLIDAY -> 0xFF8E24AA.toInt()
+        Impact.MEDIUM -> AMBER
+        Impact.LOW -> 0xFFEAB308.toInt()
+        Impact.HOLIDAY -> 0xFFA855F7.toInt()
         Impact.NONE -> GREY
     }
 }
@@ -163,15 +162,20 @@ class MarketWidget : AppWidgetProvider() {
             val zone = if (prefs.brokerClock) "GMT+%02d:00".format(BrokerClock.offset(s.now).totalSeconds / 3600) else ZoneId.systemDefault().id
             views.setString(R.id.clock, "setTimeZone", zone)
 
+            val widgetWhite = 0xFFF8FAFC.toInt()
+            val widgetDim = 0xFF94A3B8.toInt()
+            val widgetHoliday = 0xFFC084FC.toInt()
+
             val sessions = SpannableStringBuilder()
             s.sessions.forEachIndexed { i, row ->
                 if (i > 0) sessions.add("  ")
                 sessions.add(StateText.dot(row.state) + " ", StateText.color(row.state))
-                sessions.add(row.session.label.substringBefore(" ("), if (row.state.open) Color.WHITE else StateText.GREY, bold = row.state.open)
+                sessions.add(row.session.label.substringBefore(" ("), if (row.state.open) widgetWhite else widgetDim, bold = row.state.open)
             }
             views.setTextViewText(R.id.sessions, sessions)
 
             val indicesOn = s.indices.isNotEmpty()
+            views.setViewVisibility(R.id.indexDivider, if (indicesOn) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.indexColumns, if (indicesOn) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.indexLegend, if (indicesOn) View.VISIBLE else View.GONE)
             val half = (s.indices.size + 1) / 2
@@ -179,7 +183,7 @@ class MarketWidget : AppWidgetProvider() {
                 val text = SpannableStringBuilder()
                 rows.forEachIndexed { i, row ->
                     if (i > 0) text.add("\n")
-                    text.add(row.index.key.padEnd(7), Color.WHITE)
+                    text.add(row.index.key.padEnd(7), widgetWhite)
                     text.add(StateText.dot(row.cash), StateText.color(row.cash))
                     text.add(" ")
                     text.add(StateText.dot(row.futures), StateText.color(row.futures))
@@ -189,15 +193,15 @@ class MarketWidget : AppWidgetProvider() {
 
             val news = SpannableStringBuilder()
             val holidays = s.bankHolidays(s.today)
-            if (holidays.isNotEmpty()) news.add("🏖 " + holidays.joinToString(", ") { it.first.name } + " bank holiday\n", 0xFFCE93D8.toInt())
+            if (holidays.isNotEmpty()) news.add("🏖 " + holidays.joinToString(", ") { it.first.name } + " bank holiday\n", widgetHoliday)
             val upcoming = s.upcomingNews.take(2)
             if (upcoming.isEmpty()) {
-                news.add("No high/medium news ahead in the calendar", StateText.GREY)
+                news.add("No high/medium news ahead in the calendar", widgetDim)
             } else {
                 upcoming.forEachIndexed { i, e ->
                     if (i > 0) news.add("\n")
                     news.add("● ", StateText.impactColor(e.impact))
-                    news.add("${s.times.time(e.time!!, s.now)} ${e.currency} ${e.title}", Color.WHITE)
+                    news.add("${s.times.time(e.time!!, s.now)} ${e.currency} ${e.title}", widgetWhite)
                 }
             }
             views.setTextViewText(R.id.news, news)

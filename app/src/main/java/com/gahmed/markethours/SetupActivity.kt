@@ -5,13 +5,15 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.widget.Button
+import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -31,23 +33,42 @@ class SetupActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+
+        val root = column().apply {
+            setBackgroundColor(getColor(R.color.background))
+        }
+        root.addView(topBar("Phone setup") { finish() })
+
         column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(32))
+            setPadding(dp(16), dp(14), dp(16), dp(32))
         }
         val scroll = ScrollView(this).apply {
             clipToPadding = false
+            padSystemBarsBottom()
             addView(column)
         }
-        setContentView(scroll)
-        scroll.padForSystemBars()
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(root)
 
-        heading("Phone setup")
-        paragraph(
+        val introCard = cardSurface(
+            paddingH = 14,
+            paddingV = 12,
+            fill = getColor(R.color.brand_soft),
+            stroke = getColor(R.color.brand_stroke)
+        )
+        introCard.addView(label(
             "Android phones hold back background apps to save battery – Xiaomi, Redmi and POCO phones " +
                 "especially. Do each step below once so alerts arrive on time, even with the screen off. " +
-                "You can come back here any time from “Phone setup guide”."
-        )
+                "You can come back here any time from “Phone setup guide”.",
+            13.5f,
+            color = getColor(R.color.text_primary)
+        ).apply {
+            setLineSpacing(0f, 1.25f)
+        })
+        column.addView(introCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(14)
+        })
 
         var n = 1
         step(n++, "Allow notifications", "Lets the app show alerts, the morning summary and the always-on market status.",
@@ -83,15 +104,12 @@ class SetupActivity : Activity() {
                 "Make sure the alarm volume slider isn’t at zero.",
             "Open sound settings", { !AlarmService.alarmVolumeIsOff(this) }) { tryStart(Intent(Settings.ACTION_SOUND_SETTINGS)) }
 
-        column.addView(Button(this).apply {
-            text = "Done"
-            setOnClickListener {
-                prefs.setupDone = true
-                Scheduler.update(this@SetupActivity)
-                finish()
-            }
+        column.addView(pillButton("Done", primary = true) {
+            prefs.setupDone = true
+            Scheduler.update(this@SetupActivity)
+            finish()
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(28)
+            topMargin = dp(16)
         })
 
         // Android 13+: ask for notification permission straight away the first time.
@@ -114,22 +132,6 @@ class SetupActivity : Activity() {
         Scheduler.update(this)
     }
 
-    private fun heading(text: String) {
-        column.addView(TextView(this).apply {
-            this.text = text
-            textSize = 24f
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, 0, 0, dp(8))
-        })
-    }
-
-    private fun paragraph(text: String) {
-        column.addView(TextView(this).apply {
-            this.text = text
-            textSize = 15f
-        })
-    }
-
     private fun step(
         number: Int,
         title: String,
@@ -138,32 +140,72 @@ class SetupActivity : Activity() {
         isDone: (() -> Boolean)?,
         action: (() -> Unit)?,
     ) {
-        val titleView = TextView(this).apply {
-            textSize = 17f
+        val card = cardSurface(paddingH = 14, paddingV = 14)
+
+        val headerRow = row()
+        val numBadge = TextView(this).apply {
+            textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(22), 0, dp(4))
+            gravity = Gravity.CENTER
         }
-        column.addView(titleView)
-        column.addView(TextView(this).apply {
-            text = body
-            textSize = 15f
+        val size = dp(28)
+        headerRow.addView(numBadge, LinearLayout.LayoutParams(size, size).apply { rightMargin = dp(10) })
+
+        val titleView = label(title, 16f, bold = true)
+        headerRow.addWeighted(titleView)
+
+        val doneBadge = badge("Done", getColor(R.color.success), getColor(R.color.success_soft), getColor(R.color.success_stroke)).apply {
+            visibility = View.GONE
+        }
+        headerRow.addView(doneBadge)
+        card.addView(headerRow)
+
+        card.addView(label(body, 13.5f, color = getColor(R.color.text_secondary), top = 8).apply {
+            setLineSpacing(0f, 1.25f)
         })
+
+        var btn: TextView? = null
         if (buttonText != null && action != null) {
-            column.addView(Button(this).apply {
-                text = buttonText
-                setOnClickListener { action() }
+            btn = pillButton(buttonText) { action() }
+            card.addView(btn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(12)
             })
         }
+
         val refresh = {
-            val mark = when (isDone?.invoke()) {
-                true -> "✅ "
-                false -> "⬜ "
-                null -> ""
+            val done = isDone?.invoke()
+            if (done == true) {
+                numBadge.text = "✓"
+                numBadge.setTextColor(Color.WHITE)
+                numBadge.background = roundedBg(getColor(R.color.success), radiusDp = 14)
+                doneBadge.visibility = View.VISIBLE
+                card.background = roundedBg(getColor(R.color.surface), radiusDp = 16, strokeColor = getColor(R.color.success_stroke))
+                btn?.let {
+                    it.setTextColor(getColor(R.color.text_primary))
+                    it.background = rippleBg(getColor(R.color.surface_alt), radiusDp = 12, strokeColor = getColor(R.color.border))
+                }
+            } else {
+                numBadge.text = number.toString()
+                numBadge.setTextColor(getColor(R.color.brand))
+                numBadge.background = roundedBg(getColor(R.color.brand_soft), radiusDp = 14, strokeColor = getColor(R.color.brand_stroke))
+                doneBadge.visibility = View.GONE
+                card.background = roundedBg(getColor(R.color.surface), radiusDp = 16, strokeColor = getColor(R.color.border))
+                btn?.let {
+                    if (done == false) {
+                        it.setTextColor(getColor(R.color.brand_on))
+                        it.background = rippleBg(getColor(R.color.brand), radiusDp = 12)
+                    } else {
+                        it.setTextColor(getColor(R.color.text_primary))
+                        it.background = rippleBg(getColor(R.color.surface_alt), radiusDp = 12, strokeColor = getColor(R.color.border))
+                    }
+                }
             }
-            titleView.text = "$mark$number. $title"
         }
         refresh()
         refreshers += refresh
+        column.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(10)
+        })
     }
 
     private fun requestNotifications() {

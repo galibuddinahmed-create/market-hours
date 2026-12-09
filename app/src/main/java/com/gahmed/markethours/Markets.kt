@@ -154,11 +154,11 @@ enum class FxSession(
     val currency: Currency,
     val colorHex: Long,
 ) {
-    SYDNEY("Sydney", Zones.SYDNEY, 7 * 60, 16 * 60, Currency.AUD, 0xFF26A69A),
-    TOKYO("Tokyo (Asian)", Zones.TOKYO, 9 * 60, 18 * 60, Currency.JPY, 0xFFEC407A),
-    FRANKFURT("Frankfurt", Zones.BERLIN, 8 * 60, 17 * 60, Currency.EUR, 0xFFFFA726),
-    LONDON("London", Zones.LONDON, 8 * 60, 17 * 60, Currency.GBP, 0xFF42A5F5),
-    NEW_YORK("New York", Zones.NEW_YORK, 8 * 60, 17 * 60, Currency.USD, 0xFFAB47BC);
+    SYDNEY("Sydney", Zones.SYDNEY, 7 * 60, 16 * 60, Currency.AUD, 0xFF0D9488),
+    TOKYO("Tokyo (Asian)", Zones.TOKYO, 9 * 60, 18 * 60, Currency.JPY, 0xFFE11D48),
+    FRANKFURT("Frankfurt", Zones.BERLIN, 8 * 60, 17 * 60, Currency.EUR, 0xFFD97706),
+    LONDON("London", Zones.LONDON, 8 * 60, 17 * 60, Currency.GBP, 0xFF2563EB),
+    NEW_YORK("New York", Zones.NEW_YORK, 8 * 60, 17 * 60, Currency.USD, 0xFF7C3AED);
 
     /** Opening and closing minute after midnight, local time. A close at or before the open is the next day. */
     fun venue(openMinute: Int, closeMinute: Int): Venue =

@@ -1,9 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#1565C0</color>
-    <color name="problem">#C62828</color>
-    <color name="background">#FAFAFA</color>
-    <color name="background_night">#121212</color>
-    <color name="widget_text">#FFFFFFFF</color>
-    <color name="widget_text_dim">#B3FFFFFF</color>
+    <color name="brand">#1D4ED8</color>
+    <color name="brand_on">#FFFFFF</color>
+    <color name="brand_soft">#EFF6FF</color>
+    <color name="brand_stroke">#BFDBFE</color>
+
+    <color name="background">#F3F5F9</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#EAEFF6</color>
+    <color name="border">#DFE5EE</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+
+    <color name="problem">#DC2626</color>
+    <color name="problem_soft">#FEF2F2</color>
+    <color name="problem_stroke">#FECACA</color>
+
+    <color name="success">#15803D</color>
+    <color name="success_soft">#F0FDF4</color>
+    <color name="success_stroke">#BBF7D0</color>
+
+    <color name="warning">#B45309</color>
+    <color name="warning_soft">#FFFBEB</color>
+    <color name="warning_stroke">#FDE68A</color>
+
+    <color name="holiday">#7C3AED</color>
+    <color name="holiday_soft">#F5F3FF</color>
+    <color name="holiday_stroke">#DDD6FE</color>
+
+    <color name="ripple">#180F172A</color>
+    <color name="launcher_bg">#0F172A</color>
+
+    <color name="widget_text">#F8FAFC</color>
+    <color name="widget_text_dim">#94A3B8</color>
+    <color name="widget_divider">#24FFFFFF</color>
 </resources>
