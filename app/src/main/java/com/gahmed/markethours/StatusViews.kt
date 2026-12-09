@@ -42,7 +42,7 @@ object StateText {
 
     const val GREEN = 0xFF10B981.toInt()
     const val AMBER = 0xFFF59E0B.toInt()
-    const val GREY = 0xFF64748B.toInt()
+    const val GREY = 0xFF737373.toInt()
     const val RED = 0xFFEF4444.toInt()
 
     fun color(state: VenueState): Int = when {
@@ -162,8 +162,8 @@ class MarketWidget : AppWidgetProvider() {
             val zone = if (prefs.brokerClock) "GMT+%02d:00".format(BrokerClock.offset(s.now).totalSeconds / 3600) else ZoneId.systemDefault().id
             views.setString(R.id.clock, "setTimeZone", zone)
 
-            val widgetWhite = 0xFFF8FAFC.toInt()
-            val widgetDim = 0xFF94A3B8.toInt()
+            val widgetWhite = 0xFFF5F5F5.toInt()
+            val widgetDim = 0xFF9E9E9E.toInt()
             val widgetHoliday = 0xFFC084FC.toInt()
 
             val sessions = SpannableStringBuilder()

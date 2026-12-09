@@ -204,7 +204,7 @@ class MainActivity : Activity() {
 
         val tabsContainer = row().apply {
             setPadding(dp(3), dp(3), dp(3), dp(3))
-            background = roundedBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 12)
+            background = roundedBg(themeColor(R.attr.mhBackground), radiusDp = 12, strokeColor = themeColor(R.attr.mhBorder))
         }
         TAB_NAMES.forEachIndexed { i, name ->
             val view = TextView(this).apply {
