@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     }
 
     private lateinit var prefs: Prefs
+    private var appliedTheme: ThemeMode = ThemeMode.DARK
     private lateinit var clockView: TextView
     private lateinit var clockBadgeView: TextView
     private lateinit var otherClockView: TextView
@@ -67,6 +68,7 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        appliedTheme = applyAppTheme()
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         tab = intent.getIntExtra(EXTRA_TAB, -1).takeIf { it in 0..2 } ?: prefs.lastTab
@@ -93,6 +95,10 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (prefs.themeMode != appliedTheme) {
+            recreate()
+            return
+        }
         // Opening the app counts as "I've seen it".
         AlarmService.stop(this)
         prefs.pruneEventAlerts(LocalDate.now())
@@ -141,10 +147,10 @@ class MainActivity : Activity() {
 
     private fun buildScreen() {
         val root = column().apply {
-            setBackgroundColor(getColor(R.color.background))
+            setBackgroundColor(themeColor(R.attr.mhBackground))
         }
         val header = column().apply {
-            setBackgroundColor(getColor(R.color.surface))
+            setBackgroundColor(themeColor(R.attr.mhSurface))
             setPadding(dp(16), dp(8), dp(16), dp(10))
             padSystemBarsTop()
         }
@@ -160,29 +166,29 @@ class MainActivity : Activity() {
         clockView = label("", 24f, bold = true).apply {
             fontFeatureSettings = "tnum"
         }
-        clockBadgeView = badge("", getColor(R.color.brand), getColor(R.color.brand_soft), getColor(R.color.brand_stroke), sizeSp = 11f)
+        clockBadgeView = badge("", themeColor(R.attr.mhBrand), themeColor(R.attr.mhBrandSoft), themeColor(R.attr.mhBrandStroke), sizeSp = 11f)
         clockRow.addView(clockView)
         clockRow.addView(clockBadgeView, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { leftMargin = dp(8) })
         header.addView(clockRow)
 
-        otherClockView = label("", 12.5f, color = getColor(R.color.text_secondary), top = 2).apply {
+        otherClockView = label("", 12.5f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
             fontFeatureSettings = "tnum"
         }
         header.addView(otherClockView)
 
-        quietView = label("", 12.5f, color = getColor(R.color.text_secondary)).apply {
+        quietView = label("", 12.5f, color = themeColor(R.attr.mhTextSecondary)).apply {
             setPadding(dp(10), dp(7), dp(10), dp(7))
-            background = roundedBg(getColor(R.color.surface_alt), radiusDp = 10, strokeColor = getColor(R.color.border))
+            background = roundedBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 10, strokeColor = themeColor(R.attr.mhBorder))
         }
         header.addView(quietView, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
 
-        warningView = label("", 13f, color = getColor(R.color.problem)).apply {
+        warningView = label("", 13f, color = themeColor(R.attr.mhProblem)).apply {
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = rippleBg(getColor(R.color.problem_soft), radiusDp = 10, strokeColor = getColor(R.color.problem_stroke))
+            background = rippleBg(themeColor(R.attr.mhProblemSoft), radiusDp = 10, strokeColor = themeColor(R.attr.mhProblemStroke))
             setOnClickListener { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) }
         }
         header.addView(warningView, LinearLayout.LayoutParams(
@@ -198,7 +204,7 @@ class MainActivity : Activity() {
 
         val tabsContainer = row().apply {
             setPadding(dp(3), dp(3), dp(3), dp(3))
-            background = roundedBg(getColor(R.color.surface_alt), radiusDp = 12)
+            background = roundedBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 12)
         }
         TAB_NAMES.forEachIndexed { i, name ->
             val view = TextView(this).apply {
@@ -251,9 +257,9 @@ class MainActivity : Activity() {
         tabViews.forEachIndexed { i, view ->
             val selected = i == tab
             view.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
-            view.setTextColor(getColor(if (selected) R.color.brand else R.color.text_secondary))
+            view.setTextColor(themeColor(if (selected) R.attr.mhBrand else R.attr.mhTextSecondary))
             view.background = if (selected) {
-                roundedBg(getColor(R.color.surface), radiusDp = 9, strokeColor = getColor(R.color.border))
+                roundedBg(themeColor(R.attr.mhSurface), radiusDp = 9, strokeColor = themeColor(R.attr.mhBorder))
             } else {
                 rippleBg(Color.TRANSPARENT, radiusDp = 9)
             }
@@ -309,7 +315,7 @@ class MainActivity : Activity() {
     }
 
     private fun hint(text: String) = content.addView(
-        label(text, 12.5f, color = getColor(R.color.text_muted), top = 8).apply {
+        label(text, 12.5f, color = themeColor(R.attr.mhTextMuted), top = 8).apply {
             setLineSpacing(0f, 1.25f)
         }
     )
@@ -390,12 +396,12 @@ class MainActivity : Activity() {
         val hero = cardSurface(paddingH = 14, paddingV = 14)
         val heroTop = row()
         val fxBadge = if (fx.open) {
-            badge("● FOREX OPEN", getColor(R.color.success), getColor(R.color.success_soft), getColor(R.color.success_stroke))
+            badge("● FOREX OPEN", themeColor(R.attr.mhSuccess), themeColor(R.attr.mhSuccessSoft), themeColor(R.attr.mhSuccessStroke))
         } else {
-            badge("○ WEEKEND CLOSE", getColor(R.color.warning), getColor(R.color.warning_soft), getColor(R.color.warning_stroke))
+            badge("○ WEEKEND CLOSE", themeColor(R.attr.mhWarning), themeColor(R.attr.mhWarningSoft), themeColor(R.attr.mhWarningStroke))
         }
         heroTop.addView(fxBadge)
-        heroTop.addWeighted(label("Today · ${times.clockName}", 12f, color = getColor(R.color.text_muted)).apply {
+        heroTop.addWeighted(label("Today · ${times.clockName}", 12f, color = themeColor(R.attr.mhTextMuted)).apply {
             gravity = Gravity.END
         })
         hero.addView(heroTop)
@@ -405,7 +411,7 @@ class MainActivity : Activity() {
             fx.next != null -> "Opens ${times.time(fx.next, now)} (in ${span(fx.next.toEpochMilli() - now.toEpochMilli())})"
             else -> "Sunday 17:00 – Friday 17:00 New York"
         }
-        hero.addView(label(fxSummary, 13.5f, color = getColor(R.color.text_secondary), top = 8).apply {
+        hero.addView(label(fxSummary, 13.5f, color = themeColor(R.attr.mhTextSecondary), top = 8).apply {
             fontFeatureSettings = "tnum"
         })
 
@@ -445,15 +451,15 @@ class MainActivity : Activity() {
         }
         if (overlaps.isNotEmpty()) {
             hero.addView(hairline(verticalMarginDp = 10))
-            hero.addView(label("OVERLAPS TODAY", 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+            hero.addView(label("OVERLAPS TODAY", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
                 letterSpacing = 0.08f
                 setPadding(0, 0, 0, dp(6))
             })
             val chips = overlaps.map { text ->
-                label(text, 12f, color = getColor(R.color.text_secondary)).apply {
+                label(text, 12f, color = themeColor(R.attr.mhTextSecondary)).apply {
                     fontFeatureSettings = "tnum"
                     setPadding(dp(10), dp(5), dp(10), dp(5))
-                    background = roundedBg(getColor(R.color.surface_alt), radiusDp = 8, strokeColor = getColor(R.color.border))
+                    background = roundedBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 8, strokeColor = themeColor(R.attr.mhBorder))
                 }
             }
             hero.addView(flowChips(chips))
@@ -465,7 +471,7 @@ class MainActivity : Activity() {
             val box = cardSurface(
                 paddingH = 14,
                 paddingV = 12,
-                stroke = getColor(if (r.state.open) R.color.success_stroke else R.color.border)
+                stroke = themeColor(if (r.state.open) R.attr.mhSuccessStroke else R.attr.mhBorder)
             )
             val container = row().apply { gravity = Gravity.TOP }
             val accentBar = View(this).apply {
@@ -479,9 +485,9 @@ class MainActivity : Activity() {
             val top = row()
             top.addWeighted(label(r.session.label, 16f, bold = true))
             val statusBadge = when {
-                r.state.open -> badge("OPEN", getColor(R.color.success), getColor(R.color.success_soft), getColor(R.color.success_stroke))
-                r.state.onBreak -> badge("BREAK", getColor(R.color.warning), getColor(R.color.warning_soft), getColor(R.color.warning_stroke))
-                else -> badge("SHUT", getColor(R.color.text_muted), getColor(R.color.surface_alt), getColor(R.color.border))
+                r.state.open -> badge("OPEN", themeColor(R.attr.mhSuccess), themeColor(R.attr.mhSuccessSoft), themeColor(R.attr.mhSuccessStroke))
+                r.state.onBreak -> badge("BREAK", themeColor(R.attr.mhWarning), themeColor(R.attr.mhWarningSoft), themeColor(R.attr.mhWarningStroke))
+                else -> badge("SHUT", themeColor(R.attr.mhTextMuted), themeColor(R.attr.mhSurfaceAlt), themeColor(R.attr.mhBorder))
             }
             top.addView(statusBadge)
             body.addView(top)
@@ -494,15 +500,15 @@ class MainActivity : Activity() {
             val close = prefs.sessionCloseMinute(r.session)
             val localHours = "%02d:%02d–%02d:%02d %s".format(open / 60, open % 60, close / 60, close % 60, r.session.zoneLabel())
             val todayLocal = todaySpans[r.session].orEmpty().firstOrNull()?.let { " · ${times.clock(it.start)}–${times.clock(it.end)} ${times.clockName}" }.orEmpty()
-            body.addView(label(localHours + todayLocal, 12.5f, color = getColor(R.color.text_secondary), top = 2).apply {
+            body.addView(label(localHours + todayLocal, 12.5f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
                 fontFeatureSettings = "tnum"
             })
 
             val sessionDay = now.atZone(r.session.zone).toLocalDate()
             BankHolidays.of(r.session.currency, sessionDay.year)[sessionDay]?.let {
-                body.addView(label("🏖 ${r.session.currency} bank holiday today – $it (thin trading)", 12.5f, color = getColor(R.color.holiday)).apply {
+                body.addView(label("🏖 ${r.session.currency} bank holiday today – $it (thin trading)", 12.5f, color = themeColor(R.attr.mhHoliday)).apply {
                     setPadding(dp(10), dp(6), dp(10), dp(6))
-                    background = roundedBg(getColor(R.color.holiday_soft), radiusDp = 10, strokeColor = getColor(R.color.holiday_stroke))
+                    background = roundedBg(themeColor(R.attr.mhHolidaySoft), radiusDp = 10, strokeColor = themeColor(R.attr.mhHolidayStroke))
                 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = dp(8)
                 })
@@ -566,28 +572,28 @@ class MainActivity : Activity() {
         // 2-Card Summary Strip.
         val summaryRow = row().apply { gravity = Gravity.TOP }
         val cashCard = cardSurface(paddingH = 14, paddingV = 12)
-        cashCard.addView(label("CASH OPEN", 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+        cashCard.addView(label("CASH OPEN", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
             letterSpacing = 0.08f
         })
         cashCard.addView(label("${cashOpen.size} / ${s.indices.size}", 22f, bold = true,
-            color = getColor(if (cashOpen.isNotEmpty()) R.color.success else R.color.text_primary), top = 4).apply {
+            color = themeColor(if (cashOpen.isNotEmpty()) R.attr.mhSuccess else R.attr.mhTextPrimary), top = 4).apply {
             fontFeatureSettings = "tnum"
         })
-        cashCard.addView(label(cashOpen.joinToString(", ").ifEmpty { "None open" }, 12f, color = getColor(R.color.text_secondary), top = 2).apply {
+        cashCard.addView(label(cashOpen.joinToString(", ").ifEmpty { "None open" }, 12f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
             minLines = 2
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         })
 
         val futuresCard = cardSurface(paddingH = 14, paddingV = 12)
-        futuresCard.addView(label("FUTURES", 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+        futuresCard.addView(label("FUTURES", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
             letterSpacing = 0.08f
         })
         futuresCard.addView(label("$futuresOpen / ${s.indices.size}", 22f, bold = true,
-            color = getColor(if (futuresOpen > 0) R.color.brand else R.color.text_primary), top = 4).apply {
+            color = themeColor(if (futuresOpen > 0) R.attr.mhBrand else R.attr.mhTextPrimary), top = 4).apply {
             fontFeatureSettings = "tnum"
         })
-        futuresCard.addView(label(if (futuresShut == 0) "All markets trading" else "$futuresShut shut", 12f, color = getColor(R.color.text_secondary), top = 2).apply {
+        futuresCard.addView(label(if (futuresShut == 0) "All markets trading" else "$futuresShut shut", 12f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
             minLines = 2
             maxLines = 2
         })
@@ -607,7 +613,7 @@ class MainActivity : Activity() {
             val box = cardSurface(
                 paddingH = 14,
                 paddingV = 12,
-                stroke = getColor(if (isExpanded) R.color.brand_stroke else R.color.border),
+                stroke = themeColor(if (isExpanded) R.attr.mhBrandStroke else R.attr.mhBorder),
                 clickable = true
             ).apply {
                 setOnClickListener {
@@ -617,12 +623,12 @@ class MainActivity : Activity() {
             }
             val top = row()
             val tickerBadge = if (r.cash.open) {
-                badge(index.key, getColor(R.color.success), getColor(R.color.success_soft), getColor(R.color.success_stroke), sizeSp = 12.5f)
+                badge(index.key, themeColor(R.attr.mhSuccess), themeColor(R.attr.mhSuccessSoft), themeColor(R.attr.mhSuccessStroke), sizeSp = 12.5f)
             } else {
-                badge(index.key, getColor(R.color.text_primary), getColor(R.color.surface_alt), getColor(R.color.border), sizeSp = 12.5f)
+                badge(index.key, themeColor(R.attr.mhTextPrimary), themeColor(R.attr.mhSurfaceAlt), themeColor(R.attr.mhBorder), sizeSp = 12.5f)
             }
             top.addView(tickerBadge)
-            top.addWeighted(label(index.name, 14f, color = getColor(R.color.text_secondary)).apply {
+            top.addWeighted(label(index.name, 14f, color = themeColor(R.attr.mhTextSecondary)).apply {
                 setPadding(dp(8), 0, dp(6), 0)
             })
             val modes = IndexAlert.entries.map { prefs.indexAlert(index.key, it) }
@@ -630,9 +636,9 @@ class MainActivity : Activity() {
             if (strongest != AlertMode.OFF) {
                 top.addView(badge(
                     strongest.icon,
-                    getColor(if (strongest == AlertMode.ALARM) R.color.warning else R.color.brand),
-                    getColor(if (strongest == AlertMode.ALARM) R.color.warning_soft else R.color.brand_soft),
-                    getColor(if (strongest == AlertMode.ALARM) R.color.warning_stroke else R.color.brand_stroke),
+                    themeColor(if (strongest == AlertMode.ALARM) R.attr.mhWarning else R.attr.mhBrand),
+                    themeColor(if (strongest == AlertMode.ALARM) R.attr.mhWarningSoft else R.attr.mhBrandSoft),
+                    themeColor(if (strongest == AlertMode.ALARM) R.attr.mhWarningStroke else R.attr.mhBrandStroke),
                     sizeSp = 12f
                 ), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     rightMargin = dp(6)
@@ -640,7 +646,7 @@ class MainActivity : Activity() {
             }
             top.addView(ImageView(this).apply {
                 setImageResource(if (isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down)
-                imageTintList = ColorStateList.valueOf(getColor(R.color.text_muted))
+                imageTintList = ColorStateList.valueOf(themeColor(R.attr.mhTextMuted))
             }, LinearLayout.LayoutParams(dp(18), dp(18)))
             box.addView(top)
 
@@ -656,9 +662,9 @@ class MainActivity : Activity() {
                 val day = s.today.plusDays(d)
                 MarketNotes.forDay(day) { times.time(it, now) }.firstOrNull { it.index == index }?.let { note ->
                     val whenText = if (d == 0L) "Today" else if (d == 1L) "Tomorrow" else day.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() } + " " + day.dayOfMonth
-                    box.addView(label("🏖 $whenText: ${note.text.substringAfter(": ")}", 12.5f, color = getColor(R.color.holiday)).apply {
+                    box.addView(label("🏖 $whenText: ${note.text.substringAfter(": ")}", 12.5f, color = themeColor(R.attr.mhHoliday)).apply {
                         setPadding(dp(10), dp(6), dp(10), dp(6))
-                        background = roundedBg(getColor(R.color.holiday_soft), radiusDp = 10, strokeColor = getColor(R.color.holiday_stroke))
+                        background = roundedBg(themeColor(R.attr.mhHolidaySoft), radiusDp = 10, strokeColor = themeColor(R.attr.mhHolidayStroke))
                     }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                         topMargin = dp(8)
                     })
@@ -667,23 +673,23 @@ class MainActivity : Activity() {
 
             if (isExpanded) {
                 box.addView(hairline(verticalMarginDp = 10))
-                val infoBox = cardSurface(paddingH = 12, paddingV = 10, radiusDp = 12, fill = getColor(R.color.surface_alt))
+                val infoBox = cardSurface(paddingH = 12, paddingV = 10, radiusDp = 12, fill = themeColor(R.attr.mhSurfaceAlt))
                 infoBox.addView(label("Cash market · ${index.cash.name}", 12.5f, bold = true))
-                infoBox.addView(label(hoursLine(index.cash, now, times), 12.5f, color = getColor(R.color.text_secondary), top = 2).apply {
+                infoBox.addView(label(hoursLine(index.cash, now, times), 12.5f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
                     fontFeatureSettings = "tnum"
                 })
                 infoBox.addView(label("Futures · ${index.futures.name}", 12.5f, bold = true, top = 8))
-                infoBox.addView(label(hoursLine(index.futures, now, times), 12.5f, color = getColor(R.color.text_secondary), top = 2).apply {
+                infoBox.addView(label(hoursLine(index.futures, now, times), 12.5f, color = themeColor(R.attr.mhTextSecondary), top = 2).apply {
                     fontFeatureSettings = "tnum"
                 })
                 index.note?.let {
-                    infoBox.addView(label(it, 12f, color = getColor(R.color.text_muted), top = 6).apply {
+                    infoBox.addView(label(it, 12f, color = themeColor(R.attr.mhTextMuted), top = 6).apply {
                         setLineSpacing(0f, 1.2f)
                     })
                 }
                 box.addView(infoBox)
 
-                box.addView(label("ALERTS (${leadText(prefs.marketLead).uppercase()})", 10.5f, bold = true, color = getColor(R.color.text_muted), top = 10).apply {
+                box.addView(label("ALERTS (${leadText(prefs.marketLead).uppercase()})", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted), top = 10).apply {
                     letterSpacing = 0.08f
                 })
                 for (pair in IndexAlert.entries.chunked(2)) {
@@ -712,7 +718,7 @@ class MainActivity : Activity() {
     }
 
     private fun venueLine(tag: String, state: VenueState, times: Times, now: Instant): View = row().apply {
-        addView(label(tag, 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+        addView(label(tag, 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
             letterSpacing = 0.05f
             layoutParams = LinearLayout.LayoutParams(dp(60), LinearLayout.LayoutParams.WRAP_CONTENT)
         })
@@ -743,7 +749,7 @@ class MainActivity : Activity() {
 
         // Filters Card.
         val filterCard = cardSurface(paddingH = 14, paddingV = 12)
-        filterCard.addView(label("CURRENCIES", 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+        filterCard.addView(label("CURRENCIES", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
             letterSpacing = 0.08f
             setPadding(0, 0, 0, dp(6))
         })
@@ -766,16 +772,16 @@ class MainActivity : Activity() {
             })
         }
 
-        filterCard.addView(label("IMPACT", 10.5f, bold = true, color = getColor(R.color.text_muted)).apply {
+        filterCard.addView(label("IMPACT", 10.5f, bold = true, color = themeColor(R.attr.mhTextMuted)).apply {
             letterSpacing = 0.08f
             setPadding(0, dp(4), 0, dp(6))
         })
         val impactsRow = row()
         val impactSpecs = listOf(
-            Triple(Impact.HIGH, "● High", Triple(R.color.problem, R.color.problem_soft, R.color.problem_stroke)),
-            Triple(Impact.MEDIUM, "● Med", Triple(R.color.warning, R.color.warning_soft, R.color.warning_stroke)),
-            Triple(Impact.LOW, "● Low", Triple(R.color.text_primary, R.color.surface_alt, R.color.border)),
-            Triple(Impact.HOLIDAY, "🏖 Hol", Triple(R.color.holiday, R.color.holiday_soft, R.color.holiday_stroke)),
+            Triple(Impact.HIGH, "● High", Triple(R.attr.mhProblem, R.attr.mhProblemSoft, R.attr.mhProblemStroke)),
+            Triple(Impact.MEDIUM, "● Med", Triple(R.attr.mhWarning, R.attr.mhWarningSoft, R.attr.mhWarningStroke)),
+            Triple(Impact.LOW, "● Low", Triple(R.attr.mhTextPrimary, R.attr.mhSurfaceAlt, R.attr.mhBorder)),
+            Triple(Impact.HOLIDAY, "🏖 Hol", Triple(R.attr.mhHoliday, R.attr.mhHolidaySoft, R.attr.mhHolidayStroke)),
         )
         impactSpecs.forEachIndexed { idx, (impact, text, colors) ->
             val chip = filterChip(text, prefs.impactShown(impact), colors.first, colors.second, colors.third) {
@@ -813,7 +819,7 @@ class MainActivity : Activity() {
             else -> "\nMT5 (NOK SEK SGD MXN ZAR) saved ${times.time(mt5.generated, now)}"
         }
         status.addWeighted(label(statusText + mt5Text, 12.5f,
-            color = getColor(if (error != null && fetched == 0L) R.color.problem else R.color.text_secondary)).apply {
+            color = themeColor(if (error != null && fetched == 0L) R.attr.mhProblem else R.attr.mhTextSecondary)).apply {
             setLineSpacing(0f, 1.2f)
         })
         val refreshBtn = pillButton("Refresh", compact = true, iconRes = R.drawable.ic_refresh) {
@@ -852,18 +858,18 @@ class MainActivity : Activity() {
             if (totalItems > 0) {
                 dayRow.addView(badge(
                     if (totalItems == 1) "1 item" else "$totalItems items",
-                    getColor(R.color.text_muted),
-                    getColor(R.color.surface_alt),
-                    getColor(R.color.border)
+                    themeColor(R.attr.mhTextMuted),
+                    themeColor(R.attr.mhSurfaceAlt),
+                    themeColor(R.attr.mhBorder)
                 ))
             }
             content.addView(dayRow)
 
             if (beyondFf && !noDataHintShown && !Dates.isWeekend(day)) {
                 noDataHintShown = true
-                val ffBox = cardSurface(paddingH = 12, paddingV = 10, radiusDp = 12, fill = getColor(R.color.surface_alt))
+                val ffBox = cardSurface(paddingH = 12, paddingV = 10, radiusDp = 12, fill = themeColor(R.attr.mhSurfaceAlt))
                 ffBox.addView(label("ForexFactory publishes one week at a time (Sunday to Saturday). From here on only bank holidays, " +
-                    "market closures and built-in central bank decisions are shown until the next week appears.", 12f, color = getColor(R.color.text_secondary)).apply {
+                    "market closures and built-in central bank decisions are shown until the next week appears.", 12f, color = themeColor(R.attr.mhTextSecondary)).apply {
                     setLineSpacing(0f, 1.2f)
                 })
                 content.addView(ffBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -873,9 +879,9 @@ class MainActivity : Activity() {
 
             if (notes.isNotEmpty()) {
                 val notesCard = cardSurface(paddingH = 12, paddingV = 10, radiusDp = 12,
-                    fill = getColor(R.color.holiday_soft), stroke = getColor(R.color.holiday_stroke))
+                    fill = themeColor(R.attr.mhHolidaySoft), stroke = themeColor(R.attr.mhHolidayStroke))
                 notes.forEachIndexed { idx, note ->
-                    notesCard.addView(label("🏛 ${note.text}", 12.5f, color = getColor(R.color.holiday), top = if (idx > 0) 4 else 0))
+                    notesCard.addView(label("🏛 ${note.text}", 12.5f, color = themeColor(R.attr.mhHoliday), top = if (idx > 0) 4 else 0))
                 }
                 content.addView(notesCard, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(8)
@@ -884,7 +890,7 @@ class MainActivity : Activity() {
 
             if (events.isEmpty() && notes.isEmpty()) {
                 val emptyCard = cardSurface(paddingH = 14, paddingV = 12)
-                emptyCard.addView(label("Nothing that passes your filters.", 13.5f, color = getColor(R.color.text_muted)))
+                emptyCard.addView(label("Nothing that passes your filters.", 13.5f, color = themeColor(R.attr.mhTextMuted)))
                 content.addView(emptyCard)
             } else if (events.isNotEmpty()) {
                 val dayCard = cardSurface(paddingH = 14, paddingV = 4)
@@ -902,9 +908,9 @@ class MainActivity : Activity() {
     private fun filterChip(
         text: String,
         on: Boolean,
-        activeFg: Int = R.color.brand,
-        activeBg: Int = R.color.brand_soft,
-        activeStroke: Int = R.color.brand_stroke,
+        activeFg: Int = R.attr.mhBrand,
+        activeBg: Int = R.attr.mhBrandSoft,
+        activeStroke: Int = R.attr.mhBrandStroke,
         onChange: (Boolean) -> Unit,
     ): TextView = TextView(this).apply {
         this.text = text
@@ -914,11 +920,11 @@ class MainActivity : Activity() {
         setPadding(dp(6), dp(6), dp(6), dp(6))
         setTypeface(typeface, if (on) Typeface.BOLD else Typeface.NORMAL)
         if (on) {
-            setTextColor(getColor(activeFg))
-            background = rippleBg(getColor(activeBg), radiusDp = 10, strokeColor = getColor(activeStroke))
+            setTextColor(themeColor(activeFg))
+            background = rippleBg(themeColor(activeBg), radiusDp = 10, strokeColor = themeColor(activeStroke))
         } else {
-            setTextColor(getColor(R.color.text_muted))
-            background = rippleBg(getColor(R.color.surface_alt), radiusDp = 10, strokeColor = getColor(R.color.border))
+            setTextColor(themeColor(R.attr.mhTextMuted))
+            background = rippleBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 10, strokeColor = themeColor(R.attr.mhBorder))
         }
         setOnClickListener {
             onChange(!on)
@@ -931,7 +937,7 @@ class MainActivity : Activity() {
         val line = row().apply { setPadding(0, dp(10), 0, dp(10)) }
         val past = e.time != null && e.time.isBefore(now)
         line.addView(label(e.time?.let { times.clock(it) } ?: "All day", 13f, bold = !past,
-            color = getColor(R.color.text_secondary)).apply {
+            color = themeColor(R.attr.mhTextSecondary)).apply {
             minWidth = dp(54)
             fontFeatureSettings = "tnum"
         })
@@ -945,7 +951,7 @@ class MainActivity : Activity() {
 
         val middle = column()
         val titleRow = row()
-        titleRow.addView(badge(e.currency, getColor(R.color.text_primary), getColor(R.color.surface_alt), getColor(R.color.border), sizeSp = 10.5f))
+        titleRow.addView(badge(e.currency, themeColor(R.attr.mhTextPrimary), themeColor(R.attr.mhSurfaceAlt), themeColor(R.attr.mhBorder), sizeSp = 10.5f))
         titleRow.addWeighted(label(e.title, 14.5f, bold = e.impact == Impact.HIGH).apply {
             setPadding(dp(8), 0, dp(6), 0)
         })
@@ -953,16 +959,16 @@ class MainActivity : Activity() {
 
         val detailParts = mutableListOf<Pair<String, Int?>>()
         if (e.actual.isNotEmpty()) {
-            detailParts += ("Actual ${e.actual}" to getColor(R.color.brand))
+            detailParts += ("Actual ${e.actual}" to themeColor(R.attr.mhBrand))
         }
         if (e.forecast.isNotEmpty()) {
-            if (detailParts.isNotEmpty()) detailParts += (" · " to getColor(R.color.text_muted))
-            detailParts += ("Forecast ${e.forecast}" to getColor(R.color.text_muted))
+            if (detailParts.isNotEmpty()) detailParts += (" · " to themeColor(R.attr.mhTextMuted))
+            detailParts += ("Forecast ${e.forecast}" to themeColor(R.attr.mhTextMuted))
         }
         if (e.previous.isNotEmpty()) {
-            if (detailParts.isNotEmpty()) detailParts += (" · " to getColor(R.color.text_muted))
+            if (detailParts.isNotEmpty()) detailParts += (" · " to themeColor(R.attr.mhTextMuted))
             val prevText = "Prev ${e.previous}" + (e.revised.takeIf { it.isNotEmpty() && it != e.previous }?.let { " (rev $it)" } ?: "")
-            detailParts += (prevText to getColor(R.color.text_muted))
+            detailParts += (prevText to themeColor(R.attr.mhTextMuted))
         }
         val sourceTag = when (e.source) {
             Source.CENTRAL_BANK -> "Built in"
@@ -970,8 +976,8 @@ class MainActivity : Activity() {
             else -> null
         }
         if (sourceTag != null) {
-            if (detailParts.isNotEmpty()) detailParts += (" · " to getColor(R.color.text_muted))
-            detailParts += (sourceTag to getColor(R.color.text_muted))
+            if (detailParts.isNotEmpty()) detailParts += (" · " to themeColor(R.attr.mhTextMuted))
+            detailParts += (sourceTag to themeColor(R.attr.mhTextMuted))
         }
         if (detailParts.isNotEmpty()) {
             val detailBuilder = SpannableStringBuilder()

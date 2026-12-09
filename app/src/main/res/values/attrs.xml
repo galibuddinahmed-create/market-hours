@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="mhBrand" format="color" />
+    <attr name="mhBrandOn" format="color" />
+    <attr name="mhBrandSoft" format="color" />
+    <attr name="mhBrandStroke" format="color" />
+
+    <attr name="mhBackground" format="color" />
+    <attr name="mhSurface" format="color" />
+    <attr name="mhSurfaceAlt" format="color" />
+    <attr name="mhBorder" format="color" />
+
+    <attr name="mhTextPrimary" format="color" />
+    <attr name="mhTextSecondary" format="color" />
+    <attr name="mhTextMuted" format="color" />
+
+    <attr name="mhProblem" format="color" />
+    <attr name="mhProblemSoft" format="color" />
+    <attr name="mhProblemStroke" format="color" />
+
+    <attr name="mhSuccess" format="color" />
+    <attr name="mhSuccessSoft" format="color" />
+    <attr name="mhSuccessStroke" format="color" />
+
+    <attr name="mhWarning" format="color" />
+    <attr name="mhWarningSoft" format="color" />
+    <attr name="mhWarningStroke" format="color" />
+
+    <attr name="mhHoliday" format="color" />
+    <attr name="mhHolidaySoft" format="color" />
+    <attr name="mhHolidayStroke" format="color" />
+
+    <attr name="mhRipple" format="color" />
+</resources>

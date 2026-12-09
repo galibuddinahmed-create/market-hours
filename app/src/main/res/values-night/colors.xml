@@ -1,34 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#60A5FA</color>
-    <color name="brand_on">#0B1220</color>
-    <color name="brand_soft">#172554</color>
-    <color name="brand_stroke">#2563EB</color>
-
-    <color name="background">#0B111E</color>
-    <color name="surface">#131C2E</color>
-    <color name="surface_alt">#1B2740</color>
-    <color name="border">#24324B</color>
-
-    <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_muted">#7C90A8</color>
-
     <color name="problem">#F87171</color>
-    <color name="problem_soft">#34161D</color>
-    <color name="problem_stroke">#7F1D1D</color>
-
-    <color name="success">#34D399</color>
-    <color name="success_soft">#0F2D24</color>
-    <color name="success_stroke">#065F46</color>
-
-    <color name="warning">#FBBF24</color>
-    <color name="warning_soft">#33250F</color>
-    <color name="warning_stroke">#78350F</color>
-
-    <color name="holiday">#C084FC</color>
-    <color name="holiday_soft">#26183A</color>
-    <color name="holiday_stroke">#581C87</color>
-
-    <color name="ripple">#24F1F5F9</color>
 </resources>

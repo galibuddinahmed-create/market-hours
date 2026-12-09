@@ -6,6 +6,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
+/** App colour theme. Defaults to Dark. */
+enum class ThemeMode(val label: String) {
+    DARK("Dark"),
+    LIGHT("Light"),
+    SYSTEM("Follow phone's dark mode"),
+}
+
 /** 🔕 nothing → 🔔 a notification → ⏰ an alarm. */
 enum class AlertMode(val icon: String, val word: String) {
     OFF("🔕", "no alert"),
@@ -35,6 +42,10 @@ class Prefs(context: Context) : AlertConfig {
     private fun setMode(key: String, mode: AlertMode) = sp.edit().putInt(key, mode.ordinal).apply()
 
     // --- Display --------------------------------------------------------------------------
+
+    var themeMode: ThemeMode
+        get() = ThemeMode.entries.getOrElse(sp.getInt("theme_mode", ThemeMode.DARK.ordinal)) { ThemeMode.DARK }
+        set(value) = sp.edit().putInt("theme_mode", value.ordinal).apply()
 
     /** Show times on the MT5 broker clock (New York close) instead of the phone's. */
     var brokerClock: Boolean

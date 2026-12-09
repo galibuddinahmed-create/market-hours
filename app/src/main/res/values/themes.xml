@@ -1,15 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">@color/brand</item>
-        <item name="android:colorAccent">@color/brand</item>
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/surface</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="AppTheme.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/dark_brand</item>
+        <item name="android:colorAccent">@color/dark_brand</item>
+        <item name="android:windowBackground">@color/dark_background</item>
+        <item name="android:statusBarColor">@color/dark_surface</item>
+        <item name="android:navigationBarColor">@color/dark_background</item>
+        <item name="android:textColorPrimary">@color/dark_text_primary</item>
+        <item name="android:textColorSecondary">@color/dark_text_secondary</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="mhBrand">@color/dark_brand</item>
+        <item name="mhBrandOn">@color/dark_brand_on</item>
+        <item name="mhBrandSoft">@color/dark_brand_soft</item>
+        <item name="mhBrandStroke">@color/dark_brand_stroke</item>
+        <item name="mhBackground">@color/dark_background</item>
+        <item name="mhSurface">@color/dark_surface</item>
+        <item name="mhSurfaceAlt">@color/dark_surface_alt</item>
+        <item name="mhBorder">@color/dark_border</item>
+        <item name="mhTextPrimary">@color/dark_text_primary</item>
+        <item name="mhTextSecondary">@color/dark_text_secondary</item>
+        <item name="mhTextMuted">@color/dark_text_muted</item>
+        <item name="mhProblem">@color/dark_problem</item>
+        <item name="mhProblemSoft">@color/dark_problem_soft</item>
+        <item name="mhProblemStroke">@color/dark_problem_stroke</item>
+        <item name="mhSuccess">@color/dark_success</item>
+        <item name="mhSuccessSoft">@color/dark_success_soft</item>
+        <item name="mhSuccessStroke">@color/dark_success_stroke</item>
+        <item name="mhWarning">@color/dark_warning</item>
+        <item name="mhWarningSoft">@color/dark_warning_soft</item>
+        <item name="mhWarningStroke">@color/dark_warning_stroke</item>
+        <item name="mhHoliday">@color/dark_holiday</item>
+        <item name="mhHolidaySoft">@color/dark_holiday_soft</item>
+        <item name="mhHolidayStroke">@color/dark_holiday_stroke</item>
+        <item name="mhRipple">@color/dark_ripple</item>
     </style>
+
+    <style name="AppTheme.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/light_brand</item>
+        <item name="android:colorAccent">@color/light_brand</item>
+        <item name="android:windowBackground">@color/light_background</item>
+        <item name="android:statusBarColor">@color/light_surface</item>
+        <item name="android:textColorPrimary">@color/light_text_primary</item>
+        <item name="android:textColorSecondary">@color/light_text_secondary</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <item name="mhBrand">@color/light_brand</item>
+        <item name="mhBrandOn">@color/light_brand_on</item>
+        <item name="mhBrandSoft">@color/light_brand_soft</item>
+        <item name="mhBrandStroke">@color/light_brand_stroke</item>
+        <item name="mhBackground">@color/light_background</item>
+        <item name="mhSurface">@color/light_surface</item>
+        <item name="mhSurfaceAlt">@color/light_surface_alt</item>
+        <item name="mhBorder">@color/light_border</item>
+        <item name="mhTextPrimary">@color/light_text_primary</item>
+        <item name="mhTextSecondary">@color/light_text_secondary</item>
+        <item name="mhTextMuted">@color/light_text_muted</item>
+        <item name="mhProblem">@color/light_problem</item>
+        <item name="mhProblemSoft">@color/light_problem_soft</item>
+        <item name="mhProblemStroke">@color/light_problem_stroke</item>
+        <item name="mhSuccess">@color/light_success</item>
+        <item name="mhSuccessSoft">@color/light_success_soft</item>
+        <item name="mhSuccessStroke">@color/light_success_stroke</item>
+        <item name="mhWarning">@color/light_warning</item>
+        <item name="mhWarningSoft">@color/light_warning_soft</item>
+        <item name="mhWarningStroke">@color/light_warning_stroke</item>
+        <item name="mhHoliday">@color/light_holiday</item>
+        <item name="mhHolidaySoft">@color/light_holiday_soft</item>
+        <item name="mhHolidayStroke">@color/light_holiday_stroke</item>
+        <item name="mhRipple">@color/light_ripple</item>
+    </style>
+
+    <style name="AppTheme.System" parent="AppTheme.Light" />
+
+    <style name="AppTheme" parent="AppTheme.Dark" />
 
     <style name="Title">
         <item name="android:layout_width">match_parent</item>

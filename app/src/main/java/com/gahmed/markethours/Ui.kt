@@ -1,5 +1,6 @@
 package com.gahmed.markethours
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
@@ -27,12 +28,24 @@ fun Context.dpf(value: Int): Float = value * resources.displayMetrics.density
 
 fun Context.toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
-/** The theme's main text colour (dark on light, light on dark). */
-fun Context.textColor(): Int {
+fun Context.themeColor(attrRes: Int): Int {
     val tv = TypedValue()
-    theme.resolveAttribute(android.R.attr.textColorPrimary, tv, true)
+    check(theme.resolveAttribute(attrRes, tv, true)) { "Missing theme attribute $attrRes" }
     return if (tv.resourceId != 0) getColor(tv.resourceId) else tv.data
 }
+
+fun Activity.applyAppTheme(): ThemeMode {
+    val mode = Prefs(this).themeMode
+    setTheme(when (mode) {
+        ThemeMode.DARK -> R.style.AppTheme_Dark
+        ThemeMode.LIGHT -> R.style.AppTheme_Light
+        ThemeMode.SYSTEM -> R.style.AppTheme_System
+    })
+    return mode
+}
+
+/** The theme's main text colour (dark on light, light on dark). */
+fun Context.textColor(): Int = themeColor(android.R.attr.textColorPrimary)
 
 /**
  * Android 15+ draws every app behind the status and navigation bars.
@@ -106,7 +119,7 @@ fun Context.rippleBg(
 ): RippleDrawable {
     val content = roundedBg(fill, radiusDp, strokeColor, strokeDp)
     val mask = roundedBg(Color.WHITE, radiusDp)
-    return RippleDrawable(ColorStateList.valueOf(getColor(R.color.ripple)), content, mask)
+    return RippleDrawable(ColorStateList.valueOf(themeColor(R.attr.mhRipple)), content, mask)
 }
 
 fun Context.label(
@@ -121,7 +134,7 @@ fun Context.label(
     textSize = size
     if (bold) setTypeface(typeface, Typeface.BOLD)
     this.alpha = alpha
-    setTextColor(color ?: getColor(R.color.text_primary))
+    setTextColor(color ?: themeColor(R.attr.mhTextPrimary))
     if (top > 0) setPadding(0, dp(top), 0, 0)
 }
 
@@ -139,8 +152,8 @@ fun Context.cardSurface(
     paddingH: Int = 14,
     paddingV: Int = 14,
     radiusDp: Int = 16,
-    fill: Int = getColor(R.color.surface),
-    stroke: Int? = getColor(R.color.border),
+    fill: Int = themeColor(R.attr.mhSurface),
+    stroke: Int? = themeColor(R.attr.mhBorder),
     clickable: Boolean = false,
 ): LinearLayout = column().apply {
     setPadding(dp(paddingH), dp(paddingV), dp(paddingH), dp(paddingV))
@@ -152,7 +165,7 @@ fun Context.sectionHeader(text: String, topDp: Int = 18): TextView = TextView(th
     textSize = 11.5f
     letterSpacing = 0.08f
     setTypeface(typeface, Typeface.BOLD)
-    setTextColor(getColor(R.color.text_muted))
+    setTextColor(themeColor(R.attr.mhTextMuted))
     setPadding(dp(4), dp(topDp), dp(4), dp(8))
 }
 
@@ -195,19 +208,19 @@ fun Context.pillButton(
     val fg: Int
     when {
         danger -> {
-            fill = getColor(R.color.problem)
+            fill = themeColor(R.attr.mhProblem)
             stroke = null
             fg = Color.WHITE
         }
         primary -> {
-            fill = getColor(R.color.brand)
+            fill = themeColor(R.attr.mhBrand)
             stroke = null
-            fg = getColor(R.color.brand_on)
+            fg = themeColor(R.attr.mhBrandOn)
         }
         else -> {
-            fill = getColor(R.color.surface_alt)
-            stroke = getColor(R.color.border)
-            fg = getColor(R.color.text_primary)
+            fill = themeColor(R.attr.mhSurfaceAlt)
+            stroke = themeColor(R.attr.mhBorder)
+            fg = themeColor(R.attr.mhTextPrimary)
         }
     }
     setTextColor(fg)
@@ -228,7 +241,7 @@ fun Context.pillButton(
 fun Context.iconButton(
     iconRes: Int,
     contentDesc: String,
-    tintColor: Int = getColor(R.color.text_secondary),
+    tintColor: Int = themeColor(R.attr.mhTextSecondary),
     onClick: () -> Unit,
 ): ImageView = ImageView(this).apply {
     setImageResource(iconRes)
@@ -242,7 +255,7 @@ fun Context.iconButton(
 }
 
 fun Context.hairline(verticalMarginDp: Int = 0): View = View(this).apply {
-    setBackgroundColor(getColor(R.color.border))
+    setBackgroundColor(themeColor(R.attr.mhBorder))
     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1).coerceAtLeast(1)).apply {
         if (verticalMarginDp > 0) {
             topMargin = dp(verticalMarginDp)
@@ -252,11 +265,11 @@ fun Context.hairline(verticalMarginDp: Int = 0): View = View(this).apply {
 }
 
 fun Context.topBar(title: String, onBack: () -> Unit): LinearLayout = column().apply {
-    setBackgroundColor(getColor(R.color.surface))
+    setBackgroundColor(themeColor(R.attr.mhSurface))
     padSystemBarsTop()
     val bar = row().apply {
         setPadding(dp(6), dp(8), dp(16), dp(8))
-        addView(iconButton(R.drawable.ic_back, "Back", getColor(R.color.text_primary), onBack))
+        addView(iconButton(R.drawable.ic_back, "Back", themeColor(R.attr.mhTextPrimary), onBack))
         addWeighted(label(title, 20f, bold = true).apply {
             setPadding(dp(4), 0, 0, 0)
         })
@@ -285,19 +298,19 @@ fun Context.bell(
     val fg: Int
     when (mode) {
         AlertMode.OFF -> {
-            fill = getColor(R.color.surface_alt)
-            stroke = getColor(R.color.border)
-            fg = getColor(R.color.text_muted)
+            fill = themeColor(R.attr.mhSurfaceAlt)
+            stroke = themeColor(R.attr.mhBorder)
+            fg = themeColor(R.attr.mhTextMuted)
         }
         AlertMode.NOTIFY -> {
-            fill = getColor(R.color.brand_soft)
-            stroke = getColor(R.color.brand_stroke)
-            fg = getColor(R.color.brand)
+            fill = themeColor(R.attr.mhBrandSoft)
+            stroke = themeColor(R.attr.mhBrandStroke)
+            fg = themeColor(R.attr.mhBrand)
         }
         AlertMode.ALARM -> {
-            fill = getColor(R.color.warning_soft)
-            stroke = getColor(R.color.warning_stroke)
-            fg = getColor(R.color.warning)
+            fill = themeColor(R.attr.mhWarningSoft)
+            stroke = themeColor(R.attr.mhWarningStroke)
+            fg = themeColor(R.attr.mhWarning)
         }
     }
     setTextColor(fg)
@@ -342,20 +355,20 @@ class TimelineView(context: Context) : View(context) {
     private val axisHeight = context.dp(22)
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.surface_alt)
+        color = context.themeColor(R.attr.mhSurfaceAlt)
     }
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val gridPaint = Paint().apply {
-        color = context.getColor(R.color.border)
+        color = context.themeColor(R.attr.mhBorder)
         strokeWidth = context.dpf(1).coerceAtLeast(1f)
     }
     private val nowGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.problem)
+        color = context.themeColor(R.attr.mhProblem)
         alpha = 48
         strokeWidth = context.dpf(6)
     }
     private val nowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.problem)
+        color = context.themeColor(R.attr.mhProblem)
         strokeWidth = context.dpf(2)
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -364,7 +377,7 @@ class TimelineView(context: Context) : View(context) {
         typeface = Typeface.DEFAULT_BOLD
     }
     private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.text_muted)
+        color = context.themeColor(R.attr.mhTextMuted)
         textSize = context.dpf(10)
         fontFeatureSettings = "tnum"
     }

@@ -31,11 +31,12 @@ class SetupActivity : Activity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyAppTheme()
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
 
         val root = column().apply {
-            setBackgroundColor(getColor(R.color.background))
+            setBackgroundColor(themeColor(R.attr.mhBackground))
         }
         root.addView(topBar("Phone setup") { finish() })
 
@@ -54,15 +55,15 @@ class SetupActivity : Activity() {
         val introCard = cardSurface(
             paddingH = 14,
             paddingV = 12,
-            fill = getColor(R.color.brand_soft),
-            stroke = getColor(R.color.brand_stroke)
+            fill = themeColor(R.attr.mhBrandSoft),
+            stroke = themeColor(R.attr.mhBrandStroke)
         )
         introCard.addView(label(
             "Android phones hold back background apps to save battery – Xiaomi, Redmi and POCO phones " +
                 "especially. Do each step below once so alerts arrive on time, even with the screen off. " +
                 "You can come back here any time from “Phone setup guide”.",
             13.5f,
-            color = getColor(R.color.text_primary)
+            color = themeColor(R.attr.mhTextPrimary)
         ).apply {
             setLineSpacing(0f, 1.25f)
         })
@@ -154,13 +155,13 @@ class SetupActivity : Activity() {
         val titleView = label(title, 16f, bold = true)
         headerRow.addWeighted(titleView)
 
-        val doneBadge = badge("Done", getColor(R.color.success), getColor(R.color.success_soft), getColor(R.color.success_stroke)).apply {
+        val doneBadge = badge("Done", themeColor(R.attr.mhSuccess), themeColor(R.attr.mhSuccessSoft), themeColor(R.attr.mhSuccessStroke)).apply {
             visibility = View.GONE
         }
         headerRow.addView(doneBadge)
         card.addView(headerRow)
 
-        card.addView(label(body, 13.5f, color = getColor(R.color.text_secondary), top = 8).apply {
+        card.addView(label(body, 13.5f, color = themeColor(R.attr.mhTextSecondary), top = 8).apply {
             setLineSpacing(0f, 1.25f)
         })
 
@@ -177,26 +178,26 @@ class SetupActivity : Activity() {
             if (done == true) {
                 numBadge.text = "✓"
                 numBadge.setTextColor(Color.WHITE)
-                numBadge.background = roundedBg(getColor(R.color.success), radiusDp = 14)
+                numBadge.background = roundedBg(themeColor(R.attr.mhSuccess), radiusDp = 14)
                 doneBadge.visibility = View.VISIBLE
-                card.background = roundedBg(getColor(R.color.surface), radiusDp = 16, strokeColor = getColor(R.color.success_stroke))
+                card.background = roundedBg(themeColor(R.attr.mhSurface), radiusDp = 16, strokeColor = themeColor(R.attr.mhSuccessStroke))
                 btn?.let {
-                    it.setTextColor(getColor(R.color.text_primary))
-                    it.background = rippleBg(getColor(R.color.surface_alt), radiusDp = 12, strokeColor = getColor(R.color.border))
+                    it.setTextColor(themeColor(R.attr.mhTextPrimary))
+                    it.background = rippleBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 12, strokeColor = themeColor(R.attr.mhBorder))
                 }
             } else {
                 numBadge.text = number.toString()
-                numBadge.setTextColor(getColor(R.color.brand))
-                numBadge.background = roundedBg(getColor(R.color.brand_soft), radiusDp = 14, strokeColor = getColor(R.color.brand_stroke))
+                numBadge.setTextColor(themeColor(R.attr.mhBrand))
+                numBadge.background = roundedBg(themeColor(R.attr.mhBrandSoft), radiusDp = 14, strokeColor = themeColor(R.attr.mhBrandStroke))
                 doneBadge.visibility = View.GONE
-                card.background = roundedBg(getColor(R.color.surface), radiusDp = 16, strokeColor = getColor(R.color.border))
+                card.background = roundedBg(themeColor(R.attr.mhSurface), radiusDp = 16, strokeColor = themeColor(R.attr.mhBorder))
                 btn?.let {
                     if (done == false) {
-                        it.setTextColor(getColor(R.color.brand_on))
-                        it.background = rippleBg(getColor(R.color.brand), radiusDp = 12)
+                        it.setTextColor(themeColor(R.attr.mhBrandOn))
+                        it.background = rippleBg(themeColor(R.attr.mhBrand), radiusDp = 12)
                     } else {
-                        it.setTextColor(getColor(R.color.text_primary))
-                        it.background = rippleBg(getColor(R.color.surface_alt), radiusDp = 12, strokeColor = getColor(R.color.border))
+                        it.setTextColor(themeColor(R.attr.mhTextPrimary))
+                        it.background = rippleBg(themeColor(R.attr.mhSurfaceAlt), radiusDp = 12, strokeColor = themeColor(R.attr.mhBorder))
                     }
                 }
             }

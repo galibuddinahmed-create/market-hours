@@ -29,11 +29,12 @@ class SettingsActivity : Activity() {
     private val refreshers = mutableListOf<() -> Unit>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyAppTheme()
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
 
         val root = column().apply {
-            setBackgroundColor(getColor(R.color.background))
+            setBackgroundColor(themeColor(R.attr.mhBackground))
         }
         root.addView(topBar("Settings") { finish() })
 
@@ -46,15 +47,43 @@ class SettingsActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
 
+        val tint = ColorStateList.valueOf(themeColor(R.attr.mhBrand))
+
+        // Appearance.
+        section("Appearance")
+        val themeCard = cardSurface()
+        val themeGroup = RadioGroup(this)
+        val themeIds = ThemeMode.entries.associateWith { mode ->
+            val rb = RadioButton(this).apply {
+                text = mode.label
+                textSize = 15f
+                setTextColor(themeColor(R.attr.mhTextPrimary))
+                buttonTintList = tint
+                setPadding(dp(6), dp(6), 0, dp(6))
+                id = View.generateViewId()
+            }
+            themeGroup.addView(rb)
+            rb.id
+        }
+        themeGroup.check(themeIds.getValue(prefs.themeMode))
+        themeGroup.setOnCheckedChangeListener { _, checked ->
+            val chosen = themeIds.entries.first { it.value == checked }.key
+            if (chosen != prefs.themeMode) {
+                prefs.themeMode = chosen
+                recreate()
+            }
+        }
+        themeCard.addView(themeGroup)
+        list.addView(themeCard)
+
         // Clock.
         section("Clock")
         val clockCard = cardSurface()
         val group = RadioGroup(this)
-        val tint = ColorStateList.valueOf(getColor(R.color.brand))
         val phone = RadioButton(this).apply {
             text = "Your phone's clock"
             textSize = 15f
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(themeColor(R.attr.mhTextPrimary))
             buttonTintList = tint
             setPadding(dp(6), dp(6), 0, dp(6))
             id = View.generateViewId()
@@ -62,7 +91,7 @@ class SettingsActivity : Activity() {
         val broker = RadioButton(this).apply {
             text = "MT5 broker clock (New York close: GMT+3 in U.S. summer, GMT+2 in winter)"
             textSize = 15f
-            setTextColor(getColor(R.color.text_primary))
+            setTextColor(themeColor(R.attr.mhTextPrimary))
             buttonTintList = tint
             setPadding(dp(6), dp(6), 0, dp(6))
             id = View.generateViewId()
@@ -82,7 +111,7 @@ class SettingsActivity : Activity() {
         // Alert timing.
         section("Alert timing")
         val timingCard = cardSurface()
-        timingCard.addView(label("Sessions and indices", 13.5f, bold = true, color = getColor(R.color.text_secondary)))
+        timingCard.addView(label("Sessions and indices", 13.5f, bold = true, color = themeColor(R.attr.mhTextSecondary)))
         timingCard.addView(spinnerBox(
             Prefs.LEAD_MINUTES.map { leadLabel(it, "opens or closes") },
             Prefs.LEAD_MINUTES.indexOf(prefs.marketLead).coerceAtLeast(0)
@@ -90,7 +119,7 @@ class SettingsActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6) })
 
-        timingCard.addView(label("News releases", 13.5f, bold = true, color = getColor(R.color.text_secondary), top = 12))
+        timingCard.addView(label("News releases", 13.5f, bold = true, color = themeColor(R.attr.mhTextSecondary), top = 12))
         timingCard.addView(spinnerBox(
             Prefs.LEAD_MINUTES.map { leadLabel(it, "is released") },
             Prefs.LEAD_MINUTES.indexOf(prefs.newsLead).coerceAtLeast(0)
@@ -264,7 +293,7 @@ class SettingsActivity : Activity() {
                 "• Bank holidays for all 13 currencies (G10, SGD, MXN, ZAR), and every exchange holiday and early close, are worked out by the app from each country's and exchange's rules. Hong Kong's lunar holidays are built in to the end of 2027.\n\n" +
                 "• Futures hours match what Fusion's index CFDs trade (checked on its 2025–2026 price history).",
             13f,
-            color = getColor(R.color.text_secondary)
+            color = themeColor(R.attr.mhTextSecondary)
         ).apply {
             setLineSpacing(0f, 1.25f)
         })
@@ -281,12 +310,12 @@ class SettingsActivity : Activity() {
         refreshers.forEach { it() }
         val onHome = MarketWidget.isOnHomeScreen(this)
         widgetStatus.text = if (onHome) "✓ Widget is on your home screen" else "Widget isn't on your home screen yet"
-        widgetStatus.setTextColor(getColor(if (onHome) R.color.success else R.color.text_secondary))
+        widgetStatus.setTextColor(themeColor(if (onHome) R.attr.mhSuccess else R.attr.mhTextSecondary))
     }
 
     private fun section(text: String) = list.addView(sectionHeader(text, topDp = 18))
 
-    private fun note(text: String) = list.addView(label(text, 12.5f, color = getColor(R.color.text_muted), top = 6).apply {
+    private fun note(text: String) = list.addView(label(text, 12.5f, color = themeColor(R.attr.mhTextMuted), top = 6).apply {
         setPadding(dp(4), dp(6), dp(4), 0)
         setLineSpacing(0f, 1.25f)
     })
@@ -300,7 +329,7 @@ class SettingsActivity : Activity() {
     private fun switchRow(text: String, on: Boolean, onChange: (Boolean) -> Unit): Switch = Switch(this).apply {
         this.text = text
         textSize = 15f
-        setTextColor(getColor(R.color.text_primary))
+        setTextColor(themeColor(R.attr.mhTextPrimary))
         isChecked = on
         setPadding(0, dp(4), 0, dp(4))
         setOnCheckedChangeListener { _, checked ->
@@ -312,7 +341,7 @@ class SettingsActivity : Activity() {
 
     /** Calls [onChange] only when the user picks something different, then updates alerts and displays. */
     private fun spinnerBox(labels: List<String>, selected: Int, onChange: (Int) -> Unit): LinearLayout {
-        val box = cardSurface(paddingH = 8, paddingV = 2, radiusDp = 12, fill = getColor(R.color.surface_alt))
+        val box = cardSurface(paddingH = 8, paddingV = 2, radiusDp = 12, fill = themeColor(R.attr.mhSurfaceAlt))
         val spinner = Spinner(this)
         spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
             it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
